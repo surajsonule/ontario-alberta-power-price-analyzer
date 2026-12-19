@@ -1,0 +1,42 @@
+# config.toml: the choices behind the analysis and the data checks, in one place.
+#
+# Change a value, run "python run_all.py", and every output follows: the tables, the
+# findings text and the dashboard all read these numbers. Nothing here is data.
+# Read by scripts/03a_validate_data.py, 03b_analyze_market.py, 05 and 09.
+
+[analysis]
+evening_hours = [17, 20]        # hours beginning 17:00 to 20:00
+midday_hours = [10, 15]         # hours beginning 10:00 to 15:00: stand-in for solar output
+midday_months = [4, 9]          # April to September
+spread_hours = [4, 8]           # battery spread: the n dearest minus the n cheapest hours of a day
+quiet_day_spread = 100          # $/MW-day: a day below this is worth little to a battery
+long_run_hours = 6              # $0 hours in a row that count as a long block
+demand_step_mw = 250            # width of the demand groups in the same-demand comparison
+min_hours_per_step = 24         # a demand group needs this many hours in BOTH years
+large_project_mw = 100          # splits large from small projects
+participation_pct = 50          # Indigenous participation level followed across procurements
+northern_zones = ["Northwest", "Northeast"]
+lt2e_energy_target_twh = 3.0    # IESO, LT2 Window 2 presentation, July 8, 2026 (data/SOURCES.md)
+
+# Developers whose name IESO prints in the proponent or applicant name (search text -> name).
+# Companies with unrelated names are never linked, so the shares are minimums.
+[developers]
+"carbonfree" = "CarbonFree"
+"neoen" = "Neoen"
+"boralex" = "Boralex"
+"capital power" = "Capital Power"
+"atura power" = "Atura Power"
+"brookfield" = "Brookfield"
+"aypa" = "Aypa Power"
+"alectra" = "Alectra"
+"wahgoshig" = "Wahgoshig Solar FIT5"
+
+[validation]
+price_floor = 0                 # $/MWh (AESO, Pricing Framework 2020)
+price_cap = 1000                # $/MWh (same source)
+demand_range_mw = [6000, 14000] # plausible Alberta Internal Load; outside = wrong unit or column
+max_missing_hours = 0           # hours without a price allowed before the rebuild stops
+energy_price_range = [20, 300]      # $/MWh: catches a capacity price in the energy column
+capacity_price_range = [300, 5000]  # $/MW-business day: the reverse mistake
+capacity_factor_range = [0.10, 0.60]  # expected MWh / (MW x 8,760): catches GWh or kW mix-ups
+total_tolerance = 0.01          # our sums against the totals IESO prints (2 decimals)

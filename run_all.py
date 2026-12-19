@@ -23,6 +23,8 @@ BUILD_STEPS = [
     ("01_extract_ieso.py", "Extract tables from the IESO PDFs"),
     ("02_clean_ieso.py", "Clean and combine the IESO projects"),
     ("03_clean_aeso.py", "Clean AESO hourly prices; monthly and annual tables"),
+    ("03a_validate_data.py", "Validate the cleaned data (stops here if a check fails)"),
+    ("03b_analyze_market.py", "Analyze the markets and write the key findings"),
     ("04_build_excel.py", "Build the Excel workbook"),
     ("05_build_charts.py", "Build the PNG and HTML charts"),
     ("06_prepare_powerbi.py", "Prepare the Power BI tables"),

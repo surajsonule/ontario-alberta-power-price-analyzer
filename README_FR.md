@@ -216,7 +216,7 @@ fichier est répertorié dans [data/SOURCES.md](data/SOURCES.md).
 | Prix du stockage LT2c-1 par rapport à E-LT1 et à LT1 | Inférieur de 36 % et de 16 % | SIERE : inférieur de 36 % et de 16 % |
 | Prix moyen annuel du pool AESO, 2023 et 2024 | 133,63 $ et 62,78 $/MWh | Identique (AESO, 2024 Annual Market Statistics) |
 
-Ces vérifications sont automatisées : **172 tests `pytest`** couvrent l'extraction, le
+Ces vérifications sont automatisées : **190 tests `pytest`** couvrent l'extraction, le
 nettoyage, le traitement de l'heure, les formules Excel, les graphiques, les tables Power BI
 et le rapport Power BI.
 
@@ -522,7 +522,7 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 
 python run_all.py      # reconstruit toutes les données traitées et les livrables à partir de data/raw/
-pytest                 # exécute les 172 tests de qualité des données
+pytest                 # exécute les 190 tests de qualité des données
 python run_all.py --test   # les deux en une seule étape
 ```
 

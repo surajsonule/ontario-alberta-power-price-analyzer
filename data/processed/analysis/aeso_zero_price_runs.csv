@@ -1,0 +1,9 @@
+months,year,hours_at_0,share_of_hours_at_0,blocks,longest_block_hours,share_in_long_blocks,days_with_a_0_hour,share_of_days_with_a_0_hour,share_of_0_hours_at_midday
+all months,2023,47,0.0054,23,6,0.1277,20,0.0548,0.1277
+all months,2024,376,0.0428,99,20,0.633,73,0.1995,0.2207
+all months,2025,713,0.0814,177,22,0.5891,135,0.3699,0.2244
+all months,2026,927,0.1157,209,34,0.6041,156,0.4671,0.274
+same months,2023,23,0.0029,16,2,0.0,14,0.0419,0.1739
+same months,2024,317,0.0394,89,20,0.5994,63,0.1881,0.2397
+same months,2025,650,0.0811,162,22,0.5846,122,0.3653,0.2277
+same months,2026,927,0.1157,209,34,0.6041,156,0.4671,0.274
