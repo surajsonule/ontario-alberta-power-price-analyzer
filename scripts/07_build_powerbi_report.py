@@ -572,7 +572,12 @@ def card(name: str, measure_name: str, box: tuple, order: int) -> dict:
     )
 
 
-def slicer(name: str, field: dict, box: tuple, order: int, title: str) -> dict:
+def slicer(name: str, field: dict, box: tuple, order: int, title: str, selected: str) -> dict:
+    """Filter tiles. selected = the tile that is already chosen when the report opens."""
+    general = {
+        "orientation": literal("1D"),  # horizontal tiles
+        "filter": {"filter": equals_filter(field, selected)},
+    }
     return container(
         name,
         "slicer",
@@ -581,7 +586,7 @@ def slicer(name: str, field: dict, box: tuple, order: int, title: str) -> dict:
         query={"queryState": {"Values": {"projections": [projection(field)]}}},
         objects={
             "data": [{"properties": {"mode": text_value("Basic")}}],
-            "general": [{"properties": {"orientation": literal("1D")}}],  # horizontal tiles
+            "general": [{"properties": general}],
         },
         visualContainerObjects=titled(title),
     )
@@ -645,33 +650,30 @@ def measure_colour(measure_name: str, hex_code: str) -> dict:
     }
 
 
-def page_filter(name: str, field: dict, value: str) -> dict:
-    """Filters on this page: field = value (like the Filters pane in Power BI Desktop)."""
+def equals_filter(field: dict, value: str) -> dict:
+    """The condition "field = value", in the form Power BI stores it."""
     ref = field["Column"]
     table = ref["Expression"]["SourceRef"]["Entity"]
     source_field = {
         "Column": {"Expression": {"SourceRef": {"Source": "t"}}, "Property": ref["Property"]}
     }
+    is_value = {"In": {"Expressions": [source_field], "Values": [[text_value(value)["expr"]]]}}
+    return {
+        "Version": 2,
+        "From": [{"Name": "t", "Entity": table, "Type": 0}],
+        "Where": [{"Condition": is_value}],
+    }
+
+
+def page_filter(name: str, field: dict, value: str) -> dict:
+    """Filters on this page: field = value (like the Filters pane in Power BI Desktop)."""
     return {
         "filters": [
             {
                 "name": name,
                 "field": field,
                 "type": "Categorical",
-                "filter": {
-                    "Version": 2,
-                    "From": [{"Name": "t", "Entity": table, "Type": 0}],
-                    "Where": [
-                        {
-                            "Condition": {
-                                "In": {
-                                    "Expressions": [source_field],
-                                    "Values": [[text_value(value)["expr"]]],
-                                }
-                            }
-                        }
-                    ],
-                },
+                "filter": equals_filter(field, value),
                 "howCreated": "User",
             }
         ]
@@ -690,6 +692,9 @@ YEAR_COLOURS = {  # same blue ramp as chart 06 (light = older)
     "2025": "#1b64be",
     "2026 (Jan-Nov)": "#0e3d7e",
 }
+# The tiles already chosen when the report opens, so that the cards show a price at once
+OPENING_PROCUREMENT = "LT2e-1"
+OPENING_YEAR = "2026 (Jan-Nov)"  # must be a year_label of dim_date (a test checks it)
 BATTERY_COLOUR, SERIES_1, SERIES_2 = "#00b894", "#257de0", "#f47230"
 CARD_ROW = [(20, 140, 300, 95), (330, 140, 300, 95), (640, 140, 300, 95), (950, 140, 310, 95)]
 
@@ -718,7 +723,14 @@ def page_ontario() -> tuple[dict, list[dict]]:
     ]
     visuals = [
         text_box("title", "Ontario procurement results (IESO)", (20, 10, 900, 50), 1, 20, True),
-        slicer("slicer_procurement", PROCUREMENT, (20, 62, 1240, 70), 2, "Procurement"),
+        slicer(
+            "slicer_procurement",
+            PROCUREMENT,
+            (20, 62, 1240, 70),
+            2,
+            "Procurement",
+            OPENING_PROCUREMENT,
+        ),
         *[
             card(f"card_{i}", m, CARD_ROW[i], 3 + i)
             for i, m in enumerate(["Projects", "Contract MW", "Weighted Avg Price", "Price Unit"])
@@ -832,7 +844,7 @@ def page_alberta() -> tuple[dict, list[dict]]:
     }
     visuals = [
         text_box("title", "Alberta pool price (AESO)", (20, 10, 900, 50), 1, 20, True),
-        slicer("slicer_year", YEAR_LABEL, (20, 62, 1240, 70), 2, "Year"),
+        slicer("slicer_year", YEAR_LABEL, (20, 62, 1240, 70), 2, "Year", OPENING_YEAR),
         *[
             card(f"card_{i}", m, CARD_ROW[i], 3 + i)
             for i, m in enumerate(

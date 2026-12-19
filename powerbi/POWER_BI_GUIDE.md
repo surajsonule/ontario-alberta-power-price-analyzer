@@ -337,7 +337,7 @@ at the top of the page. Write the unit in every visual title.
 
 | Visual | Fields |
 |---|---|
-| Slicer (tile style) | `dim_procurement[procurement]` |
+| Slicer (tile style) | `dim_procurement[procurement]`; select **LT2e-1** before you save, so the report opens on it |
 | 4 cards | `Projects`, `Contract MW`, `Weighted Avg Price`, `Price Unit` |
 | Clustered bar chart: "Contract capacity by technology (MW)" | Y-axis `dim_technology[technology]`, X-axis `Contract MW` |
 | Table: "Selected projects" | `dim_procurement[procurement]`, `project_name`, `dim_technology[technology]`, `contract_capacity_mw`, `price`, `zone`, `indigenous_participation` (the price unit is in the `Price Unit` card) |
@@ -345,7 +345,7 @@ at the top of the page. Write the unit in every visual title.
 **Colour the bars by technology:** select the bar chart → **Format → Bars → Colors → fx** →
 Format style **Field value** → based on field **Technology Colour** → OK.
 
-**Check:** with no procurement selected, the `Weighted Avg Price` card is blank and
+**Check:** with no procurement selected (Ctrl + click LT2e-1 to clear it), the `Weighted Avg Price` card is blank and
 `Price Unit` says "Mixed units": correct, because $/MWh and $/MW-business day cannot be
 averaged together. Select LT2e-1 → $88.84 ($/MWh).
 
@@ -364,7 +364,7 @@ Expected: E-LT1 $881.09, LT1 $672.32, LT2c-1 $563.48 (LT2e-1 has no storage, so 
 
 | Visual | Fields |
 |---|---|
-| Slicer | `dim_date[year_label]` |
+| Slicer | `dim_date[year_label]`; select **2026 (Jan-Nov)** before you save |
 | 4 cards | `Avg Pool Price`, `Avg Price YoY %`, `Hours At $0`, `Hours Above $500` |
 | Line chart: "Monthly average pool price ($/MWh)" | X-axis `dim_date[month_start]` (a date, so the axis is a continuous timeline), Y-axis `Avg Pool Price` |
 | Clustered column chart: "Hours at $0 and above $500 per year" | X-axis `dim_date[year_label]`, Y-axis `Hours At $0` and `Hours Above $500` |

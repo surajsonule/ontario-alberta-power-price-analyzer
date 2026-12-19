@@ -218,12 +218,26 @@ def test_every_field_used_by_a_visual_exists_in_the_model():
     assert used > 30
 
 
-def test_storage_page_is_filtered_to_battery_storage():
-    page = json.loads(
-        (REPORT_DIR / "definition" / "pages" / "battery_storage" / "page.json").read_text("utf-8")
-    )
+def test_pages_open_with_the_right_filters():
+    """Storage page filter, and the tiles already selected when the report opens."""
+    pages = REPORT_DIR / "definition" / "pages"
+    page = json.loads((pages / "battery_storage" / "page.json").read_text("utf-8"))
     text = json.dumps(page["filterConfig"])
     assert "'Battery Storage'" in text and '"Property": "technology"' in text
+
+    tiles = [
+        ("ontario_procurement/visuals/slicer_procurement", "dim_procurement", "procurement"),
+        ("alberta_pool_price/visuals/slicer_year", "dim_date", "year_label"),
+    ]
+    for (folder, table, field), value in zip(
+        tiles, [BUILD.OPENING_PROCUREMENT, BUILD.OPENING_YEAR], strict=True
+    ):
+        visual = json.loads((pages / folder / "visual.json").read_text("utf-8"))
+        chosen = json.dumps(visual["visual"]["objects"]["general"][0]["properties"]["filter"])
+        assert f"'{value}'" in chosen and f'"Property": "{field}"' in chosen
+        # A tile that is not in the data would open the report with empty cards
+        values = pd.read_csv(POWERBI_DIR / "tables" / f"{table}.csv", dtype=str)[field]
+        assert value in set(values), f"{value} is not in {table}[{field}]"
 
 
 def test_screenshots_exist_and_are_png():
