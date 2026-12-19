@@ -446,6 +446,10 @@ def ontario_facts(tables: dict[str, pd.DataFrame], projects: pd.DataFrame) -> di
         "lt2e_projects": len(priced),
         "lt2e_projects_above_avg": int((priced["price"] > average).sum()),
         "lowest_bid_project": top["project_left_out"],
+        "lowest_bid_moves_avg_most": bool(
+            tables["ieso_leave_one_out"]["change"].abs().idxmax() == 0  # 0 = the first row
+            and top["price"] == priced["price"].min()
+        ),
         "lowest_bid_mw": float(top["contract_capacity_mw"]),
         "lowest_bid_price": float(top["price"]),
         "lt2e_avg_without_lowest": float(top["avg_price_without_it"]),
@@ -509,6 +513,7 @@ def write_findings(f: dict) -> list[dict]:
     claim(f["midday_to_avg_first"] >= 1 > 0.75 > f["midday_to_avg_last"], "midday: discount")
     claim(f["long_blocks_last"] > 0.5, "midday: most $0 hours come in long blocks")
     claim(f["lt2e_projects_above_avg"] > f["lt2e_projects"] / 2, "one_bid: most bids are higher")
+    claim(f["lowest_bid_moves_avg_most"], "one_bid: the lowest bid moves the average most")
     claim(f["partnered_mw_elt1"] < f["partnered_mw_lt1"] < f["partnered_mw_lt2"], "partnership")
     claim(f["partnered_mw_lt2"] == 1, "partnership: all LT2 projects")
 

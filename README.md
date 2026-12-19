@@ -1,12 +1,10 @@
 # Canadian Renewables Market Tracker
 
-**Ontario procurement results and Alberta power prices, from public data to insight.**
-A reproducible Python pipeline that turns IESO procurement PDFs and AESO hourly price
-data into clean datasets, an Excel workbook, charts, a Power BI model and this brief.
+**Where is a new wind, solar or battery project better paid: on an Ontario contract or in Alberta's open market?**
+This project answers with public data: four IESO procurements (47 projects) and 34,319 hourly AESO prices, turned from raw files into tested findings with one command.
+The result is an interactive dashboard, an Excel workbook, a Power BI report and this brief, in English and French.
 
-**Interactive dashboard: [surajsonule.github.io/canada-renewables-tracker](https://surajsonule.github.io/canada-renewables-tracker/)**: key findings and charts you can filter by procurement, technology and year. It opens in any browser, with nothing to install.
-
-*Version française : [README_FR.md](README_FR.md)*
+**[Open the interactive dashboard](https://surajsonule.github.io/canada-renewables-tracker/)** (nothing to install) · [Excel workbook](outputs/excel/Canada_Renewables_Tracker.xlsx) · [Power BI report](#power-bi-report) · [How to run it](#8-how-to-run) · *[Version française](README_FR.md)*
 
 Data as of December 2026: IESO results published April–July 2026; AESO hourly prices
 January 2023 to November 2026.
@@ -15,23 +13,50 @@ January 2023 to November 2026.
 
 ## Key findings
 
-1. **Ontario's LT2 Window 1 selected 1,955 MW**: 915 MW solar (47%), 640 MW battery
-   storage and 400 MW wind. One selected energy-stream proponent did not sign its contract,
-   so the energy stream contracted **2.37 TWh against a 3.0 TWh target**. IESO will add the
-   shortfall to Window 2.
-2. **LT2 energy contracts average $88.84/MWh** (13 projects, weighted by expected output),
-   ranging from $71.74 to $99.90/MWh. Solar averages $86.71/MWh and the one contracted wind
-   project $94.95/MWh.
-3. **Battery storage capacity prices fell in each procurement**: $881.09 (E-LT1, 2023), then
-   $672.32 (LT1), then **$563.48 per MW-business day (LT2c-1, 2026)**. That is 36% below E-LT1,
-   as IESO also reports.
-4. **Alberta's average pool price fell from $133.63/MWh (2023) to $33.84/MWh (2026,
-   January–November)**, while average demand rose every year (9,851 MW to 10,490 MW).
-5. **Oversupply hours replaced scarcity hours in Alberta.** Hours at a $0 price rose from 47
-   (0.5% of the year) to 927 (11.6%), and hours above $500 fell from 606 to 85.
-6. **The evening still pays.** Hours starting 17:00–20:00 averaged **2.0 times** the overall
-   price in 2026 (1.7 times in 2023). That spread is the value a battery or a flexible load
-   can capture.
+![Alberta monthly average pool price against Ontario's LT2 contract price](outputs/charts/png/04_aeso_monthly_price.png)
+
+1. **Alberta's market price went from well above an Ontario contract price to well below it.**
+   It averaged $133.63/MWh in 2023 and $33.84 in 2026 (January–November). Ontario's LT2 energy
+   contracts average $88.84, and Alberta's monthly average has been below that every month
+   since February 2024.
+   *So what:* at these prices, new wind or solar in Alberta needs a power purchase agreement or
+   other revenue to match an LT2 contract. In Ontario, the risk is winning the contract and
+   building on budget.
+2. **Alberta's evening premium grew as a ratio, but the daily spread a battery can trade fell
+   71%.** Evening prices went from 1.7 to 2.0 times the average. But the gap between a day's
+   four dearest and four cheapest hours fell from $1,246 to $357 per MW, and the best 10% of
+   days now hold 57% of it, up from 26%.
+   *So what:* a battery that lives on daily price swings now depends on about 33 days a year.
+3. **Demand does not explain Alberta's price fall: at equal demand, prices are 83% lower.** In
+   hours with the same demand, the average fell from $148.40/MWh in 2023 to $25.46 in 2026.
+   *So what:* do not count on load growth alone to bring prices back. Watch the supply side.
+4. **Summer midday hours, when solar produces most, went from full price to a 40% discount.**
+   From April to September, they were worth 1.03 times the average price in 2023 and 0.60 times
+   in 2026, when 14% of them paid $0.
+   *So what:* value an Alberta solar project on midday prices, not on the average price.
+5. **One low bid pulls down Ontario's LT2 energy average; most winners bid higher.** Dunns
+   Valley Solar (200 MW) won at $71.74/MWh. Without it, the average rises from $88.84 to $92.12.
+   10 of the 13 priced projects are above the average.
+   *So what:* compare a Window 2 bid with projects of its own size. Solar of 100 MW or more
+   averaged $82.97, smaller solar $96.00.
+
+**How to read these numbers:** changes between years compare January–November of both years. The
+battery spread is a ceiling (one cycle a day, perfect foresight, no losses). Midday hours stand
+in for solar output, because this project has no generation data. More in
+[Limitations](#5-limitations).
+
+### What the contrast means for a developer
+
+| | Ontario: win a contract | Alberta: sell to the market |
+|---|---|---|
+| How a project is paid | Price fixed by a competitive RFP | Hourly pool price, from $0 to $1,000/MWh |
+| Energy price | **$88.84/MWh** (LT2e-1 average, 2026) | **$33.84/MWh** (2026, January–November), from $133.63 in 2023 |
+| Battery storage | $563.48/MW-business day, or at most $402 per calendar day | A daily spread of at most $357 per MW with 4 hours of storage, $465 with 8 hours |
+| Where the risk sits | Winning against other bids, then building on budget | The price level, the midday discount and a few very good days |
+| What to watch | The Window 2 target and the prices of projects of the same size | New supply, the market redesign and load growth |
+
+The storage figures show scale only. Contract obligations, operating reserve revenue and
+battery costs are not in this data.
 
 ---
 
@@ -47,6 +72,10 @@ These two units can never be compared or averaged together. This project keeps t
 throughout.
 
 ### LT2 Window 1: what was selected
+
+Ontario's LT2 Window 1 selected **1,955 MW**: 915 MW solar (47%), 640 MW battery storage and
+400 MW wind. One energy project did not sign its contract, so the energy stream contracted
+**2.37 TWh against a 3.0 TWh target**. IESO will add the shortfall to Window 2.
 
 ![LT2 Window 1 contract capacity by technology](outputs/charts/png/01_lt2_mw_by_technology.png)
 
@@ -76,6 +105,11 @@ energy projects are in Northern Ontario (IESO Northwest and Northeast zones).
 - IESO reports that Window 1's weighted average price ($87.80/MWh, April figure) is **21%
   lower than the 2016 Large Renewable Procurement** and **73% lower than the Feed-in Tariff
   (FIT) program** for wind and solar.
+- **One project moves the average most.** Without Dunns Valley Solar, the average is $92.12/MWh.
+  The next largest effect is Northern Breeze Wind, the only wind project with a price: without
+  it, the average is $86.71. The middle price is $94.50.
+- **Size matters.** The four solar projects of 100 MW or more average $82.97/MWh ($87.89 without
+  Dunns Valley). The eight smaller ones average $96.00.
 
 ### Battery storage across three procurements
 
@@ -85,8 +119,36 @@ energy projects are in Northern Ontario (IESO Northwest and Northeast zones).
   LT1 to LT2c-1 (2026).
 - Our numbers reproduce IESO's statement that the LT2c-1 battery price is 36% below E-LT1 and
   16% below LT1.
+- **The fall is not just an effect of bigger projects.** Large projects win at lower prices, and
+  projects got larger. But among projects of 100 MW or more alone, the price still fell 33%:
+
+| Storage price, $/MW-business day | E-LT1 (2023) | LT1 | LT2c-1 (2026) | Change |
+|---|---:|---:|---:|---:|
+| All storage projects | $881.09 | $672.32 | $563.48 | −36% |
+| Projects of 100 MW or more | $840.52 | $658.84 | $563.48 | −33% |
+
 - Each RFP has its own contract terms and rules, so this is a trend in winning bids, not a
   like-for-like cost index.
+
+### Who wins, and where the next window is heading
+
+| Share of contract MW | E-LT1 (2023) | LT1 | LT2e-1 (energy) | LT2c-1 (capacity) |
+|---|---:|---:|---:|---:|
+| At least 50% Indigenous participation | 34% | 64% | 100% | 100% |
+| Northern Ontario (Northwest and Northeast zones) | 0% | 0% | 95% | 30% |
+| Gas | 25% | 19% | 0% | 0% |
+| *Median storage project* | *19 MW* | *175 MW* | *n/a* | *190 MW* |
+
+- **A 50% Indigenous partnership is now the norm among winners.** Of the 35 partnered projects,
+  24 are at exactly 50% and none is above 51%. A developer should agree on a partnership well
+  before the RFP closes. IESO does not publish losing bids, so the data cannot show how much
+  participation improved a bid's chances.
+- **The energy stream went north:** 95% of its MW is in the Northwest and Northeast zones.
+- **Neoen is the only developer name that won in three of the four procurements** (LT1, LT2e-1
+  and LT2c-1, 620 MW). CarbonFree has the largest share of the energy stream (3 projects, 29% of
+  the MW). Developers are matched by the names IESO prints, so these shares are minimums.
+- **Window 2 starts with a gap to fill.** The 628 GWh missing from Window 1 equals about 327 MW
+  of solar or 205 MW of wind, at the output per MW of the Window 1 projects.
 
 ---
 
@@ -94,8 +156,6 @@ energy projects are in Northern Ontario (IESO Northwest and Northeast zones).
 
 Alberta has an energy-only market: generators earn the hourly **pool price**. That price is
 capped at $1,000/MWh and has a floor of $0/MWh.
-
-![Alberta monthly average pool price](outputs/charts/png/04_aeso_monthly_price.png)
 
 | Year | Average pool price | Change vs same period a year earlier | Hours at $0 | Hours above $500 | Average demand |
 |---|---:|---:|---:|---:|---:|
@@ -115,12 +175,52 @@ Our 2023 and 2024 averages match AESO's published annual averages to the cent.
   terms, the evening hours have become *more* valuable: 2.0 times the average in 2026,
   against 1.7 times in 2023.
 
-**What this means (analysis, not a forecast):**
-- Falling prices with rising demand point to supply growing faster than load. This project
-  does not measure supply, so the cause is not tested here.
-- For merchant (uncontracted) wind and solar, more hours at $0 means more hours of output
-  that earn nothing.
-- For storage and flexible demand, a persistent evening premium is the opportunity.
+### Why prices fell: not because of demand
+
+![Average pool price at equal demand, 2023 and 2026](outputs/charts/png/08_same_demand.png)
+
+- Average demand rose every year, which should push prices up. To set demand aside, this chart
+  compares only hours with the same demand: the 2026 price is 83% lower, and lower at every
+  demand level.
+- The result is the same with demand steps of 100 or 500 MW.
+- So the cause is on the supply side: new capacity, fuel prices or the way generators offer
+  their power. This project has no supply data and cannot say which.
+
+### What a battery can earn from daily price swings
+
+![Average daily price spread per MW, 2023 to 2026](outputs/charts/png/07_battery_spread.png)
+
+| January–November | 2023 | 2024 | 2025 | 2026 |
+|---|---:|---:|---:|---:|
+| Daily spread with 4 hours of storage, per MW | $1,246 | $605 | $506 | $357 |
+| Daily spread with 8 hours of storage, per MW | $1,840 | $824 | $634 | $465 |
+| Share of the 4-hour spread earned in the best 10% of days | 26% | 46% | 52% | 57% |
+| Days with a 4-hour spread below $100 per MW | 4% | 17% | 22% | 37% |
+
+- **A higher ratio is not more money.** Evening hours were worth $95/MWh more than the average
+  hour in 2023, and $35/MWh more in 2026.
+- **The value sits in fewer days.** A project that relies on it should be tested on a year
+  without its best days.
+
+### The midday discount, and $0 hours that come in blocks
+
+![Price by hour of day relative to the average, April to September](outputs/charts/png/09_midday_discount.png)
+
+| | 2023 | 2024 | 2025 | 2026 (Jan–Nov) |
+|---|---:|---:|---:|---:|
+| Midday price ÷ average price, April–September | 1.03 | 0.78 | 0.64 | 0.60 |
+| Midday hours that paid $0, April–September | 0.2% | 5.5% | 6.2% | 13.8% |
+| Share of $0 hours in blocks of 6 hours or more | 13% | 63% | 59% | 60% |
+| Days with at least one $0 hour | 5% | 20% | 37% | 47% |
+
+- The longest block lasted 34 hours in 2026. A four-hour battery cannot carry power past it.
+- Midday (10:00 to 16:00) is a stand-in for solar output. The result holds for 9:00 to 17:00
+  and for 11:00 to 15:00.
+
+![Average price by month and hour of day, 2023 and 2026](outputs/charts/png/10_month_hour_heatmap.png)
+
+- The dearest 1% of hours held 7% of the year's value in 2023 and 23% in 2026: missing a few
+  days now costs a generator much more of its year.
 
 ---
 
@@ -157,6 +257,8 @@ The raw files are committed in `data/raw/` and never edited. Every file is liste
 01_extract_ieso.py    read the tables out of the IESO PDFs
 02_clean_ieso.py      clean, standardize and combine the IESO projects
 03_clean_aeso.py      build a complete hourly timeline, then monthly and annual tables
+03a_validate_data.py  15 checks that stop the rebuild before bad data reaches an output
+03b_analyze_market.py the analysis: tables, key findings and their limits
 04_build_excel.py     Excel workbook with live formulas
 05_build_charts.py    PNG and interactive HTML charts
 06_prepare_powerbi.py Power BI star schema, theme and expected values
@@ -180,6 +282,11 @@ The raw files are committed in `data/raw/` and never edited. Every file is liste
   - Since November 2026 there is no autumn change at all.
   - The pipeline converts every label to an exact timestamp and keeps UTC as the unique key.
     Tests check every clock-change day.
+- **Findings that check themselves.** Each sentence in the key findings is tied to a condition on
+  the data. If new data no longer supports it, the rebuild stops instead of publishing it. The
+  tests calculate the key numbers again in SQL and repeat the analysis with other choices.
+- **Choices kept apart from code.** Hours, thresholds and validation limits are in
+  [config.toml](config.toml).
 - **Never invent data.** Missing hours stay empty, never filled in. Unclear facts are marked
   "to verify". A derived number (for example, a back-calculated price) is labelled as an
   estimate and is not stored in the dataset.
@@ -196,8 +303,10 @@ The raw files are committed in `data/raw/` and never edited. Every file is liste
 | LT2c-1 storage price vs E-LT1 and LT1 | 36% and 16% lower | IESO: 36% and 16% lower |
 | AESO annual average pool price 2023 and 2024 | $133.63 and $62.78/MWh | Same (AESO 2024 Annual Market Statistics) |
 
-These checks run as automated tests: **201 `pytest` tests** cover the extraction, cleaning,
-time handling, the Excel formulas, the charts, the Power BI tables and the Power BI report.
+These checks run as automated tests: **205 `pytest` tests** cover the extraction, cleaning,
+time handling, the analysis, the Excel formulas, the charts, the dashboard, the Power BI tables
+and the Power BI report. A separate gate (`03a_validate_data.py`) runs on every rebuild and
+writes [VALIDATION_REPORT.md](data/processed/VALIDATION_REPORT.md).
 
 ### Power BI report
 
@@ -427,6 +536,13 @@ ORDER BY y.year;
 
 ## 5. Limitations
 
+- **No generation data, so no capture price.** The midday price is a stand-in for what solar
+  earns. A true solar or wind capture price needs hourly output by fuel type.
+- **The battery spread is a ceiling.** It assumes one cycle a day, perfect knowledge of prices
+  and no losses, and leaves out operating reserve revenue. The Ontario figure per calendar day
+  counts every weekday as a business day, so it is a maximum too.
+- **Only winners are visible.** IESO does not publish losing bids, so the data cannot show win
+  rates. LT2e-1 has 13 prices: a small sample.
 - **Gichigami Wind:** "very likely" the project that did not sign. That is our inference;
   IESO does not name it.
 - **Storage technology:** IESO's storage tables do not name the technology. All storage
@@ -477,7 +593,8 @@ the coverage to more provinces.
 |---|---|---|
 | Clean datasets | [data/processed/](data/processed/) (`ieso_lt2_projects.csv`, `ieso_lt1_elt1_projects.csv`, `aeso_pool_price_*.csv`) | Excel, any CSV tool |
 | Data-quality reports | [DATA_QUALITY_IESO.md](data/processed/DATA_QUALITY_IESO.md), [DATA_QUALITY_AESO.md](data/processed/DATA_QUALITY_AESO.md) | Any Markdown viewer |
-| Excel workbook | [outputs/excel/Canada_Renewables_Tracker.xlsx](outputs/excel/Canada_Renewables_Tracker.xlsx): summary, project tables, pivot by technology, AESO monthly, sources | Excel |
+| Analysis | [data/processed/analysis/](data/processed/analysis/): 13 tables and `key_findings.json` (text and numbers) | Excel, any CSV tool |
+| Excel workbook | [outputs/excel/Canada_Renewables_Tracker.xlsx](outputs/excel/Canada_Renewables_Tracker.xlsx): key findings, summary, project tables, pivot by technology, AESO monthly, sources | Excel |
 | Charts | [outputs/charts/png/](outputs/charts/png/) (static), [outputs/charts/html/](outputs/charts/html/) (interactive) | Image viewer, browser |
 | Power BI | [Canada_Renewables_Tracker.pbip](powerbi/Canada_Renewables_Tracker.pbip): the 3-page report; [powerbi/tables/](powerbi/tables/): star-schema tables; [POWER_BI_GUIDE.md](powerbi/POWER_BI_GUIDE.md) (DAX measures); [EXPECTED_VALUES.md](powerbi/EXPECTED_VALUES.md); [screenshots](powerbi/screenshots/) | Power BI Desktop |
 | SQL | [sql/](sql/): 5 analysis queries; [sql/results/](sql/results/): their results; `data/tracker.duckdb` (built locally) | DuckDB, any SQL tool |
@@ -497,7 +614,7 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 
 python run_all.py      # rebuild all processed data and outputs from data/raw/
-pytest                 # run the 201 data-quality tests
+pytest                 # run the 205 data-quality tests
 python run_all.py --test   # both in one step
 ```
 
@@ -514,7 +631,8 @@ changes.
 
 ```
 data/raw/            original files, never edited (ieso/, aeso/)
-data/processed/      clean CSVs and data-quality reports
+config.toml          analysis choices and validation limits
+data/processed/      clean CSVs, data-quality reports and analysis/ tables
 data/SOURCES.md      every source: URL, publisher, date accessed
 scripts/             numbered pipeline scripts (00 to 09)
 notebooks/           exploration notebooks

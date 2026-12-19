@@ -89,6 +89,7 @@
     "lt2e_projects": 13,
     "lt2e_projects_above_avg": 10,
     "lowest_bid_project": "Dunns Valley Solar",
+    "lowest_bid_moves_avg_most": true,
     "lowest_bid_mw": 200.0,
     "lowest_bid_price": 71.74,
     "lt2e_avg_without_lowest": 92.1243,

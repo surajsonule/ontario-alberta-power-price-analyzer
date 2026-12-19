@@ -377,6 +377,40 @@ For the hour-of-day chart: **Format → X-axis → Type: Categorical**, so all 2
 To find the repeated fall-back hours, add a table with `datetime_local`, `utc_offset`,
 `hour_ending_label` and `pool_price_cad_mwh`, filtered to `is_repeated_hour` = True (3 rows).
 
+### Page to add first: "Key insights"
+
+The three pages above describe the data. This page answers "so what?", and should open
+first (drag its tab to the left). It uses the analysis tables of
+`scripts/03b_analyze_market.py`, which are already calculated:
+
+1. **Home → Get data → Text/CSV**, and load these files from `data/processed/analysis/`:
+   `aeso_battery_spread.csv`, `aeso_same_demand.csv`, `aeso_summer_hours.csv`,
+   `aeso_month_hour.csv`, `ieso_price_by_size.csv` and `ieso_round_profile.csv`.
+2. In **Model view**, delete any relationship Power BI creates for them. They are finished
+   summaries: they must not be filtered by, or joined to, the star schema.
+3. In each visual, set every number field to **Average**, never Sum (one row = one result).
+
+| Visual | Fields | Title to type | Format |
+|---|---|---|---|
+| Line chart | X-axis `dim_date[month_start]`, Y-axis `Avg Pool Price` | "Alberta's monthly price has been below Ontario's contract price since February 2024" | **Analytics → Constant line**: 88.84, label "Ontario LT2 energy contracts" |
+| Clustered column chart | `aeso_battery_spread`: X-axis `year`, Y-axis `avg_spread_4h`; visual filter `months` = same months | "The daily price spread a battery can trade fell 71%" | Constant line: 402, label "Ontario LT2 storage contract, at most" |
+| Line chart | `aeso_same_demand`: X-axis `demand_from_mw`, Y-axis `avg_price_2023` and `avg_price_2026`; visual filter `compared` = True | "At equal demand, prices were 83% lower in 2026 than in 2023" | Colours `#84b9f3` (2023) and `#0e3d7e` (2026) |
+| Line chart | `aeso_summer_hours`: X-axis `hour`, Y-axis `price_to_avg`, Legend `year` | "Summer midday hours went from full price to a 40% discount" | Constant line: 1 |
+| Matrix | `aeso_month_hour`: Rows `hour`, Columns `month`, Values `avg_price`; slicer on `year` | "High prices are left only in the evening" | **Cell elements → Background color**: gradient `#cce3fd` to `#0e3d7e`, maximum 400 |
+| Clustered column chart | `ieso_round_profile`: X-axis `procurement`, Y-axis `partnered_share_of_mw` | "Indigenous partnership went from 34% of awarded MW to 100%" | Percentage, data labels on |
+
+**Titles to change on the existing pages,** so that each one states the takeaway:
+
+| Page | Visual | New title |
+|---|---|---|
+| Ontario procurement results | Contract capacity by technology | "Solar is 47% of the 1,955 MW selected in LT2 Window 1" |
+| Battery storage capacity prices | Weighted average price | "Storage prices fell 36% from E-LT1 to LT2c-1 ($/MW-business day)" |
+| Alberta pool price | Hours at $0 and above $500 | "$0 hours rose from 47 to 927 a year; hours above $500 fell from 606 to 85" |
+| Alberta pool price | Average price by hour of day | "Evening hours are worth 2.0 times the average, but far fewer dollars than in 2023" |
+
+A typed title does not follow the data: check it after each refresh. Expected numbers for the
+new page: `data/processed/analysis/key_findings.json`.
+
 ---
 
 ## 7. Check against the expected values

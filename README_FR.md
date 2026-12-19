@@ -1,14 +1,10 @@
 # Suivi du marché canadien des énergies renouvelables
 
-**Résultats des approvisionnements de l'Ontario et prix de l'électricité en Alberta, des
-données publiques à l'analyse.**
-Une chaîne de traitement Python reproductible qui transforme les PDF de résultats de la
-SIERE (IESO) et les prix horaires de l'AESO en jeux de données propres, en classeur Excel,
-en graphiques, en modèle Power BI et en ce document de synthèse.
+**Où un nouveau projet éolien, solaire ou de stockage est-il mieux payé : sous contrat en Ontario ou sur le marché ouvert de l'Alberta?**
+Ce projet répond avec des données publiques : quatre approvisionnements de la SIERE (47 projets) et 34 319 prix horaires de l'AESO, transformés par une seule commande en constats vérifiés par des tests.
+Il en résulte un tableau de bord interactif, un classeur Excel, un rapport Power BI et ce document, en français et en anglais.
 
-**Tableau de bord interactif (en anglais) : [surajsonule.github.io/canada-renewables-tracker](https://surajsonule.github.io/canada-renewables-tracker/)** : principaux constats et graphiques à filtrer par approvisionnement, technologie et année. Il s'ouvre dans tout navigateur, sans rien installer.
-
-*English version: [README.md](README.md)*
+**[Ouvrir le tableau de bord interactif](https://surajsonule.github.io/canada-renewables-tracker/)** (en anglais, rien à installer) · [Classeur Excel](outputs/excel/Canada_Renewables_Tracker.xlsx) · [Rapport Power BI](#rapport-power-bi) · [Exécution](#8-exécution) · *[English version](README.md)*
 
 Données à jour en décembre 2026 : résultats de la SIERE publiés d'avril à juillet 2026;
 prix horaires de l'AESO de janvier 2023 à novembre 2026.
@@ -20,25 +16,57 @@ prix horaires de l'AESO de janvier 2023 à novembre 2026.
 
 ## Principaux constats
 
-1. **La fenêtre 1 de la demande de propositions LT2 en Ontario a retenu 1 955 MW** : 915 MW de solaire
-   (47 %), 640 MW de stockage par batteries et 400 MW d'éolien. Un promoteur retenu du volet
-   énergie n'a pas signé son contrat. Le volet énergie a donc obtenu **2,37 TWh sous contrat
-   pour une cible de 3,0 TWh**. La SIERE ajoutera l'écart à la fenêtre 2.
-2. **Les contrats d'énergie LT2 coûtent en moyenne 88,84 $/MWh** (13 projets, moyenne
-   pondérée par la production prévue). Ils vont de 71,74 $ à 99,90 $/MWh. Le solaire est en
-   moyenne à 86,71 $/MWh, et le seul projet éolien sous contrat à 94,95 $/MWh.
-3. **Le prix de la capacité de stockage par batteries a baissé à chaque approvisionnement** :
-   881,09 $ (E-LT1, 2023), puis 672,32 $ (LT1), puis **563,48 $/MW-jour ouvrable (LT2c-1,
-   2026)**. C'est 36 % de moins que E-LT1, comme l'indique aussi la SIERE.
-4. **Le prix moyen du pool en Alberta est passé de 133,63 $/MWh (2023) à 33,84 $/MWh (2026,
-   janvier à novembre)**, alors que la demande moyenne a augmenté chaque année (de 9 851 MW
-   à 10 490 MW).
-5. **En Alberta, les heures d'excédent ont remplacé les heures de pénurie.** Les heures à un
-   prix de 0 $ sont passées de 47 (0,5 % de l'année) à 927 (11,6 %), et les heures à plus
-   de 500 $ sont passées de 606 à 85.
-6. **La soirée reste payante.** En 2026, les heures commençant entre 17 h et 20 h ont valu en
-   moyenne **2,0 fois** le prix moyen (1,7 fois en 2023). Cet écart est la valeur qu'une
-   batterie ou une charge flexible peut capter.
+![Prix mensuel moyen du pool en Alberta et prix des contrats LT2 de l'Ontario](outputs/charts/png/04_aeso_monthly_price.png)
+
+1. **Le prix du marché en Alberta est passé de bien au-dessus à bien au-dessous du prix d'un
+   contrat en Ontario.** Il était en moyenne de 133,63 $/MWh en 2023 et de 33,84 $ en 2026
+   (janvier à novembre). Les contrats d'énergie LT2 de l'Ontario sont en moyenne à 88,84 $, et
+   la moyenne mensuelle de l'Alberta est inférieure à ce prix chaque mois depuis février 2024.
+   *Conséquence :* à ces prix, un nouveau projet éolien ou solaire en Alberta a besoin d'un
+   contrat d'achat d'électricité ou d'autres revenus pour égaler un contrat LT2. En Ontario, le
+   risque est de remporter le contrat, puis de construire en respectant le budget.
+2. **La prime du soir en Alberta a augmenté en proportion, mais l'écart quotidien qu'une
+   batterie peut exploiter a baissé de 71 %.** Les prix du soir sont passés de 1,7 à 2,0 fois la
+   moyenne. Mais l'écart entre les quatre heures les plus chères et les quatre heures les moins
+   chères d'une journée est passé de 1 246 $ à 357 $ par MW. Les meilleurs 10 % des jours en
+   concentrent maintenant 57 %, contre 26 % en 2023.
+   *Conséquence :* une batterie qui vit des variations quotidiennes de prix dépend maintenant
+   d'environ 33 jours par année.
+3. **La demande n'explique pas la baisse des prix en Alberta : à demande égale, les prix sont
+   inférieurs de 83 %.** Aux heures où la demande est la même, la moyenne est passée de
+   148,40 $/MWh en 2023 à 25,46 $ en 2026.
+   *Conséquence :* ne pas compter sur la seule croissance de la demande pour faire remonter les
+   prix. C'est l'offre qu'il faut surveiller.
+4. **En été, les heures de la mi-journée, où le solaire produit le plus, sont passées du plein
+   prix à un rabais de 40 %.** D'avril à septembre, elles valaient 1,03 fois le prix moyen en 2023
+   et 0,60 fois en 2026, année où 14 % d'entre elles ont rapporté 0 $.
+   *Conséquence :* évaluer un projet solaire en Alberta selon les prix de la mi-journée, et non
+   selon le prix moyen.
+5. **Une seule offre basse fait baisser la moyenne du volet énergie de LT2; la plupart des
+   projets retenus ont un prix plus élevé.** Dunns Valley Solar (200 MW) a été retenu à
+   71,74 $/MWh. Sans ce projet, la moyenne passe de 88,84 $ à 92,12 $. Des 13 projets dont le prix
+   est publié, 10 sont au-dessus de la moyenne.
+   *Conséquence :* comparer une offre pour la fenêtre 2 à des projets de même taille. Les projets
+   solaires de 100 MW ou plus sont en moyenne à 82,97 $, et les plus petits à 96,00 $.
+
+**Comment lire ces chiffres :** les variations entre années comparent les mois de janvier à novembre.
+L'écart exploitable par une batterie est un maximum (un cycle par jour, prix connus d'avance, aucune
+perte). Les heures de la mi-journée remplacent la production solaire, car ce projet n'a pas de
+données de production. Détails dans les [limites](#5-limites).
+
+### Ce que ce contraste signifie pour un promoteur
+
+| | Ontario : remporter un contrat | Alberta : vendre sur le marché |
+|---|---|---|
+| Mode de rémunération | Prix fixé par une demande de propositions concurrentielle | Prix horaire du pool, de 0 $ à 1 000 $/MWh |
+| Prix de l'énergie | **88,84 $/MWh** (moyenne LT2e-1, 2026) | **33,84 $/MWh** (2026, janvier à novembre), contre 133,63 $ en 2023 |
+| Stockage par batteries | 563,48 $/MW-jour ouvrable, soit au plus 402 $ par jour civil | Écart quotidien d'au plus 357 $ par MW avec 4 heures de stockage, 465 $ avec 8 heures |
+| Où se trouve le risque | Battre les autres offres, puis respecter le budget de construction | Le niveau des prix, le rabais de la mi-journée et quelques très bons jours |
+| À surveiller | La cible de la fenêtre 2 et les prix des projets de même taille | La nouvelle offre, la refonte du marché et la croissance de la demande |
+
+Les chiffres sur le stockage donnent seulement un ordre de grandeur. Les obligations
+contractuelles, les revenus de la réserve d'exploitation et le coût des batteries ne sont pas dans
+ces données.
 
 ---
 
@@ -55,6 +83,10 @@ Ces deux unités ne doivent jamais être comparées ni moyennées ensemble. Ce p
 séparées partout.
 
 ### Fenêtre 1 de LT2 : les projets retenus
+
+La fenêtre 1 de LT2 a retenu **1 955 MW** : 915 MW de solaire (47 %), 640 MW de stockage par
+batteries et 400 MW d'éolien. Un projet d'énergie n'a pas signé son contrat. Le volet énergie a donc
+obtenu **2,37 TWh sous contrat pour une cible de 3,0 TWh**. La SIERE ajoutera l'écart à la fenêtre 2.
 
 ![Capacité contractuelle LT2 fenêtre 1 par technologie](outputs/charts/png/01_lt2_mw_by_technology.png)
 
@@ -88,6 +120,11 @@ SIERE).
 - Selon la SIERE, le prix moyen pondéré de la fenêtre 1 (87,80 $/MWh, chiffre d'avril) est
   **inférieur de 21 % à celui du *Large Renewable Procurement* (LRP) de 2016** et **de 73 %
   à celui du programme de tarifs de rachat garantis (TRG)** pour l'éolien et le solaire.
+- **Un projet influence la moyenne plus que les autres.** Sans Dunns Valley Solar, la moyenne est de
+  92,12 $/MWh. Le deuxième effet en importance est celui de Northern Breeze Wind, le seul projet
+  éolien dont le prix est publié : sans lui, la moyenne est de 86,71 $. Le prix médian est de 94,50 $.
+- **La taille compte.** Les quatre projets solaires de 100 MW ou plus sont en moyenne à 82,97 $/MWh
+  (87,89 $ sans Dunns Valley). Les huit plus petits sont en moyenne à 96,00 $.
 
 ### Le stockage par batteries dans trois approvisionnements
 
@@ -97,8 +134,38 @@ SIERE).
   baissé de E-LT1 (2023) à LT1, puis à LT2c-1 (2026).
 - Nos chiffres reproduisent l'affirmation de la SIERE : le prix des batteries de LT2c-1 est
   inférieur de 36 % à celui de E-LT1 et de 16 % à celui de LT1.
+- **La baisse ne vient pas seulement de projets plus gros.** Les grands projets obtiennent des prix
+  plus bas, et les projets ont grossi. Mais pour les seuls projets de 100 MW ou plus, le prix a quand
+  même baissé de 33 % :
+
+| Prix du stockage, $/MW-jour ouvrable | E-LT1 (2023) | LT1 | LT2c-1 (2026) | Variation |
+|---|---:|---:|---:|---:|
+| Tous les projets de stockage | 881,09 $ | 672,32 $ | 563,48 $ | −36 % |
+| Projets de 100 MW ou plus | 840,52 $ | 658,84 $ | 563,48 $ | −33 % |
+
 - Chaque demande de propositions a ses propres modalités contractuelles et règles. Il s'agit donc
   d'une tendance des offres retenues, et non d'un indice de coûts comparable.
+
+### Qui remporte les contrats, et vers quoi se dirige la prochaine fenêtre
+
+| Part des MW contractuels | E-LT1 (2023) | LT1 | LT2e-1 (énergie) | LT2c-1 (capacité) |
+|---|---:|---:|---:|---:|
+| Participation autochtone d'au moins 50 % | 34 % | 64 % | 100 % | 100 % |
+| Nord de l'Ontario (zones Nord-Ouest et Nord-Est) | 0 % | 0 % | 95 % | 30 % |
+| Gaz | 25 % | 19 % | 0 % | 0 % |
+| *Projet de stockage médian* | *19 MW* | *175 MW* | *s.o.* | *190 MW* |
+
+- **Un partenariat autochtone à 50 % est maintenant la norme parmi les projets retenus.** Des 35 projets
+  en partenariat, 24 sont à exactement 50 % et aucun ne dépasse 51 %. Un promoteur devrait conclure
+  son partenariat bien avant la clôture de la demande de propositions. La SIERE ne publie pas les
+  offres perdantes : les données ne montrent donc pas à quel point la participation a aidé une offre.
+- **Le volet énergie s'est déplacé vers le Nord :** 95 % de ses MW sont dans les zones Nord-Ouest et
+  Nord-Est.
+- **Neoen est le seul nom de promoteur retenu dans trois des quatre approvisionnements** (LT1, LT2e-1
+  et LT2c-1, 620 MW). CarbonFree a la plus grande part du volet énergie (3 projets, 29 % des MW). Les
+  promoteurs sont regroupés selon les noms publiés par la SIERE : ces parts sont donc des minimums.
+- **La fenêtre 2 commence avec un écart à combler.** Les 628 GWh manquants de la fenêtre 1 équivalent à
+  environ 327 MW de solaire ou 205 MW d'éolien, selon la production par MW des projets de la fenêtre 1.
 
 ---
 
@@ -106,8 +173,6 @@ SIERE).
 
 L'Alberta a un marché de l'énergie seulement (*energy-only*) : les producteurs reçoivent le
 **prix horaire du pool**. Ce prix est plafonné à 1 000 $/MWh, avec un plancher de 0 $/MWh.
-
-![Prix moyen mensuel du pool en Alberta](outputs/charts/png/04_aeso_monthly_price.png)
 
 | Année | Prix moyen du pool | Variation sur la même période un an plus tôt | Heures à 0 $ | Heures à plus de 500 $ | Demande moyenne |
 |---|---:|---:|---:|---:|---:|
@@ -129,12 +194,54 @@ par l'AESO.
   termes relatifs, les heures du soir ont même pris de la valeur : 2,0 fois la moyenne en
   2026, contre 1,7 fois en 2023.
 
-**Ce que cela signifie (analyse, et non prévision) :**
-- Des prix en baisse malgré une demande en hausse suggèrent que l'offre croît plus vite que
-  la charge. Ce projet ne mesure pas l'offre; la cause n'est donc pas vérifiée ici.
-- Pour l'éolien et le solaire marchands (sans contrat), plus d'heures à 0 $ signifie plus
-  d'heures de production qui ne rapportent rien.
-- Pour le stockage et la demande flexible, la prime persistante du soir est une occasion.
+### Pourquoi les prix ont baissé : pas à cause de la demande
+
+![Prix moyen du pool à demande égale, 2023 et 2026](outputs/charts/png/08_same_demand.png)
+
+- La demande moyenne a augmenté chaque année, ce qui devrait faire monter les prix. Pour isoler cet
+  effet, ce graphique compare seulement les heures où la demande est la même : le prix de 2026 est
+  inférieur de 83 %, et il est plus bas à chaque niveau de demande.
+- Le résultat est le même avec des tranches de demande de 100 ou de 500 MW.
+- La cause se trouve donc du côté de l'offre : nouvelle capacité, prix du combustible ou façon dont les
+  producteurs offrent leur énergie. Ce projet n'a pas de données sur l'offre et ne peut pas dire
+  laquelle.
+
+### Ce qu'une batterie peut tirer des variations quotidiennes de prix
+
+![Écart de prix quotidien moyen par MW, 2023 à 2026](outputs/charts/png/07_battery_spread.png)
+
+| Janvier à novembre | 2023 | 2024 | 2025 | 2026 |
+|---|---:|---:|---:|---:|
+| Écart quotidien avec 4 heures de stockage, par MW | 1 246 $ | 605 $ | 506 $ | 357 $ |
+| Écart quotidien avec 8 heures de stockage, par MW | 1 840 $ | 824 $ | 634 $ | 465 $ |
+| Part de l'écart de 4 heures obtenue les meilleurs 10 % des jours | 26 % | 46 % | 52 % | 57 % |
+| Jours où l'écart de 4 heures est inférieur à 100 $ par MW | 4 % | 17 % | 22 % | 37 % |
+
+- **Un rapport plus élevé ne veut pas dire plus d'argent.** Les heures du soir valaient 95 $/MWh de plus
+  que l'heure moyenne en 2023, et 35 $/MWh de plus en 2026.
+- **La valeur se concentre sur moins de jours.** Un projet qui en dépend devrait être testé sur une année
+  sans ses meilleurs jours.
+
+### Le rabais de la mi-journée et les heures à 0 $ qui arrivent en blocs
+
+![Prix par heure de la journée par rapport à la moyenne, avril à septembre](outputs/charts/png/09_midday_discount.png)
+
+| | 2023 | 2024 | 2025 | 2026 (janv.-nov.) |
+|---|---:|---:|---:|---:|
+| Prix de la mi-journée ÷ prix moyen, avril à septembre | 1,03 | 0,78 | 0,64 | 0,60 |
+| Heures de la mi-journée à 0 $, avril à septembre | 0,2 % | 5,5 % | 6,2 % | 13,8 % |
+| Part des heures à 0 $ dans des blocs de 6 heures ou plus | 13 % | 63 % | 59 % | 60 % |
+| Jours avec au moins une heure à 0 $ | 5 % | 20 % | 37 % | 47 % |
+
+- Le bloc le plus long a duré 34 heures en 2026. Une batterie de quatre heures ne peut pas reporter
+  l'énergie au-delà.
+- La mi-journée (de 10 h à 16 h) remplace la production solaire. Le résultat est le même de 9 h à 17 h et
+  de 11 h à 15 h.
+
+![Prix moyen par mois et par heure, 2023 et 2026](outputs/charts/png/10_month_hour_heatmap.png)
+
+- Les heures les plus chères (1 % de l'année) représentaient 7 % de la valeur annuelle en 2023 et 23 % en
+  2026 : manquer quelques jours coûte maintenant beaucoup plus cher à un producteur.
 
 ---
 
@@ -173,6 +280,8 @@ fichier est répertorié dans [data/SOURCES.md](data/SOURCES.md).
 01_extract_ieso.py    extrait les tableaux des PDF de la SIERE
 02_clean_ieso.py      nettoie, normalise et combine les projets de la SIERE
 03_clean_aeso.py      construit une série horaire complète, puis les tableaux mensuels et annuels
+03a_validate_data.py  15 contrôles qui arrêtent la reconstruction avant qu'une erreur se propage
+03b_analyze_market.py l'analyse : tableaux, principaux constats et leurs limites
 04_build_excel.py     classeur Excel avec formules actives
 05_build_charts.py    graphiques PNG et HTML interactifs
 06_prepare_powerbi.py schéma en étoile Power BI, thème et valeurs attendues
@@ -199,6 +308,12 @@ fichier est répertorié dans [data/SOURCES.md](data/SOURCES.md).
   - Depuis novembre 2026, il n'y a plus de changement d'heure à l'automne.
   - La chaîne de traitement convertit chaque étiquette en horodatage exact et garde l'UTC
     comme clé unique. Des tests vérifient chaque jour de changement d'heure.
+- **Des constats qui se vérifient eux-mêmes.** Chaque phrase des principaux constats est liée à une
+  condition sur les données. Si de nouvelles données ne l'appuient plus, la reconstruction s'arrête au
+  lieu de la publier. Les tests recalculent les chiffres clés en SQL et refont l'analyse avec d'autres
+  choix.
+- **Des choix séparés du code.** Les heures, les seuils et les limites de validation sont dans
+  [config.toml](config.toml).
 - **Ne jamais inventer de données.** Les heures manquantes restent vides et ne sont jamais
   remplies. Les faits incertains sont marqués « à vérifier ». Un chiffre dérivé (par
   exemple, un prix recalculé) est présenté comme une estimation et n'est pas enregistré dans
@@ -216,9 +331,11 @@ fichier est répertorié dans [data/SOURCES.md](data/SOURCES.md).
 | Prix du stockage LT2c-1 par rapport à E-LT1 et à LT1 | Inférieur de 36 % et de 16 % | SIERE : inférieur de 36 % et de 16 % |
 | Prix moyen annuel du pool AESO, 2023 et 2024 | 133,63 $ et 62,78 $/MWh | Identique (AESO, 2024 Annual Market Statistics) |
 
-Ces vérifications sont automatisées : **201 tests `pytest`** couvrent l'extraction, le
-nettoyage, le traitement de l'heure, les formules Excel, les graphiques, les tables Power BI
-et le rapport Power BI.
+Ces vérifications sont automatisées : **205 tests `pytest`** couvrent l'extraction, le
+nettoyage, le traitement de l'heure, l'analyse, les formules Excel, les graphiques, le tableau de
+bord, les tables Power BI et le rapport Power BI. Un contrôle distinct (`03a_validate_data.py`)
+s'exécute à chaque reconstruction et produit
+[VALIDATION_REPORT.md](data/processed/VALIDATION_REPORT.md) (en anglais).
 
 ### Rapport Power BI
 
@@ -448,6 +565,14 @@ ORDER BY y.year;
 
 ## 5. Limites
 
+- **Pas de données de production, donc pas de prix capté.** Le prix de la mi-journée remplace ce que
+  gagne le solaire. Un vrai prix capté par le solaire ou l'éolien exige la production horaire par type
+  de combustible.
+- **L'écart exploitable par une batterie est un maximum.** Il suppose un cycle par jour, des prix connus
+  d'avance et aucune perte, et il exclut les revenus de la réserve d'exploitation. Le montant ontarien
+  par jour civil compte chaque jour de semaine comme un jour ouvrable : c'est aussi un maximum.
+- **Seuls les projets retenus sont visibles.** La SIERE ne publie pas les offres perdantes : les données
+  ne montrent donc pas de taux de réussite. LT2e-1 compte 13 prix, un petit échantillon.
 - **Éolien Gichigami :** « très probablement » le projet qui n'a pas signé. C'est notre
   déduction; la SIERE ne le nomme pas.
 - **Technologie de stockage :** les tableaux de stockage de la SIERE ne précisent pas la
@@ -502,7 +627,8 @@ lieu de seulement les décrire et élargissent la couverture à d'autres provinc
 |---|---|---|
 | Données propres | [data/processed/](data/processed/) (`ieso_lt2_projects.csv`, `ieso_lt1_elt1_projects.csv`, `aeso_pool_price_*.csv`) | Excel, tout outil CSV |
 | Rapports sur la qualité des données | [DATA_QUALITY_IESO.md](data/processed/DATA_QUALITY_IESO.md), [DATA_QUALITY_AESO.md](data/processed/DATA_QUALITY_AESO.md) (en anglais) | Visionneuse Markdown |
-| Classeur Excel | [outputs/excel/Canada_Renewables_Tracker.xlsx](outputs/excel/Canada_Renewables_Tracker.xlsx) : synthèse, tableaux des projets, tableau croisé par technologie, AESO mensuel, sources | Excel |
+| Analyse | [data/processed/analysis/](data/processed/analysis/) : 13 tableaux et `key_findings.json` (texte et chiffres, en anglais) | Excel, tout outil CSV |
+| Classeur Excel | [outputs/excel/Canada_Renewables_Tracker.xlsx](outputs/excel/Canada_Renewables_Tracker.xlsx) : principaux constats, synthèse, tableaux des projets, tableau croisé par technologie, AESO mensuel, sources | Excel |
 | Graphiques | [outputs/charts/png/](outputs/charts/png/) (statiques), [outputs/charts/html/](outputs/charts/html/) (interactifs) | Visionneuse d'images, navigateur |
 | Power BI | [Canada_Renewables_Tracker.pbip](powerbi/Canada_Renewables_Tracker.pbip) : le rapport de 3 pages; [powerbi/tables/](powerbi/tables/) : tables en schéma en étoile; [POWER_BI_GUIDE.md](powerbi/POWER_BI_GUIDE.md) (mesures DAX); [EXPECTED_VALUES.md](powerbi/EXPECTED_VALUES.md); [captures d'écran](powerbi/screenshots/) | Power BI Desktop |
 | SQL | [sql/](sql/) : 5 requêtes d'analyse; [sql/results/](sql/results/) : leurs résultats; `data/tracker.duckdb` (construite localement) | DuckDB, tout outil SQL |
@@ -522,7 +648,7 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 
 python run_all.py      # reconstruit toutes les données traitées et les livrables à partir de data/raw/
-pytest                 # exécute les 201 tests de qualité des données
+pytest                 # exécute les 205 tests de qualité des données
 python run_all.py --test   # les deux en une seule étape
 ```
 
@@ -540,7 +666,8 @@ octet : `git status` n'affiche donc que les vrais changements.
 
 ```
 data/raw/            fichiers originaux, jamais modifiés (ieso/, aeso/)
-data/processed/      CSV propres et rapports sur la qualité des données
+config.toml          choix d'analyse et limites de validation
+data/processed/      CSV propres, rapports sur la qualité des données et tableaux analysis/
 data/SOURCES.md      chaque source : adresse, éditeur, date de consultation
 scripts/             scripts numérotés de la chaîne de traitement (00 à 09)
 notebooks/           carnets Jupyter d'exploration

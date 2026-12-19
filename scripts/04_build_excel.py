@@ -1,9 +1,10 @@
 """Build the Excel workbook outputs/excel/Canada_Renewables_Tracker.xlsx.
 
-Run:  python scripts/04_build_excel.py   (after scripts 01-03)
+Run:  python scripts/04_build_excel.py   (after scripts 01-03b)
 
 Sheets
 ------
+  Key_Findings            insight, evidence, so what and limits (from script 03b)
   Summary                 key numbers (live formulas on the data sheets)
   IESO_LT2_Projects       the cleaned LT2 project table
   IESO_by_Technology      pivot-style summary by procurement and technology (formulas)
@@ -23,6 +24,7 @@ Design choices
   Name Box). tests/test_excel.py looks cells up by these names.
 """
 
+import json
 import re
 import zipfile
 from datetime import date, datetime
@@ -671,6 +673,71 @@ def build_summary(wb, lt2: DataSheet, earlier: DataSheet, monthly: DataSheet, an
         ws.column_dimensions[get_column_letter(col)].width = width
 
 
+def build_key_findings(wb) -> None:
+    """First sheet: the findings, then the yearly numbers behind them.
+
+    The text and numbers come from scripts/03b_analyze_market.py. They are values, not
+    formulas, because they need the 34,319 hourly prices, which are not in this workbook.
+    """
+    folder = PROCESSED_DIR / "analysis"
+    findings = json.loads((folder / "key_findings.json").read_text(encoding="utf-8"))["findings"]
+    ws = wb.create_sheet("Key_Findings", 0)
+    ws["A1"] = "Key findings: what the data means for a developer or investor"
+    ws["A1"].font = FONT_TITLE
+    ws["A2"] = (
+        "Calculated by scripts/03b_analyze_market.py from the hourly prices and IESO results. "
+        "Live formulas for the procurement and yearly totals are in the Summary sheet."
+    )
+    ws["A2"].font = FONT_NOTE
+
+    headers = ["Market", "Insight", "Evidence", "So what?", "Limits"]
+    for col, header in enumerate(headers, start=1):
+        ws.cell(row=4, column=col, value=header)
+    style_header_row(ws, 4, len(headers))
+    row = 5
+    for finding in findings:
+        parts = [finding[key] for key in ["market", "insight", "evidence", "so_what", "limit"]]
+        for col, text in enumerate(parts, start=1):
+            cell = ws.cell(row=row, column=col, value=text)
+            cell.font = FONT_BOLD if col == 2 else FONT
+            cell.alignment = Alignment(wrap_text=True, vertical="top")
+        # Row height: about 13 points for each wrapped line of the longest text (48 characters)
+        ws.row_dimensions[row].height = 13 * (max(len(text) for text in parts) // 46 + 2)
+        row += 1
+
+    row += 1
+    ws.cell(row=row, column=1, value="Alberta by year: January to November").font = FONT_SECTION
+    row += 1
+    shape = pd.read_csv(folder / "aeso_price_shape.csv")
+    spread = pd.read_csv(folder / "aeso_battery_spread.csv")
+    runs = pd.read_csv(folder / "aeso_zero_price_runs.csv")
+    table = shape.merge(spread, on=["months", "year"]).merge(runs, on=["months", "year"])
+    table = table[table["months"] == "same months"]
+    columns = [
+        ("year", "Year", FMT_YEAR),
+        ("avg_price", "Average pool price ($/MWh)", FMT_PRICE),
+        ("avg_spread_4h", "Battery spread, 4 hours ($/MW-day)", FMT_PRICE),
+        ("top_10pct_days_share_4h", "Share of the spread in the best 10% of days", FMT_PCT),
+        ("share_of_hours_at_0", "Share of hours at $0", FMT_PCT),
+    ]
+    for col, (_, header, _) in enumerate(columns, start=1):
+        ws.cell(row=row, column=col, value=header)
+    style_header_row(ws, row, len(columns))
+    ws.row_dimensions[row].height = 30
+    for record in table.to_dict("records"):
+        row += 1
+        for col, (key, _, number_format) in enumerate(columns, start=1):
+            cell = ws.cell(row=row, column=col, value=record[key])
+            cell.font = FONT
+            cell.number_format = number_format
+            cell.alignment = Alignment(horizontal="left")
+
+    for col, width in enumerate([20, 38, 50, 50, 44], start=1):
+        ws.column_dimensions[get_column_letter(col)].width = width
+    ws.freeze_panes = "A5"
+    ws.sheet_view.showGridLines = False
+
+
 def build_sources_notes(wb) -> None:
     ws = wb.create_sheet("Sources_Notes")
     ws["A1"] = "Sources, definitions and methods"
@@ -784,6 +851,10 @@ def main() -> None:
     build_by_technology(wb, lt2, earlier, lt2_df, earlier_df)  # inserted as 3rd sheet
     build_summary(wb, lt2, earlier, monthly, annual_df)
     build_sources_notes(wb)
+    build_key_findings(wb)  # inserted as the first sheet
+    wb.active = 0  # the workbook opens on the findings
+    for sheet in wb.worksheets[1:]:
+        sheet.sheet_view.tabSelected = False
 
     # Ask Excel to calculate every formula when the file is opened.
     wb.calculation.fullCalcOnLoad = True

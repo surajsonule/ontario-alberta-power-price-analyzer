@@ -418,26 +418,36 @@ def year_label(year: int, annual: pd.DataFrame) -> str:
     return str(year) if is_full else f"{year} (Jan–Nov)"
 
 
-def chart_aeso_monthly_price(monthly: pd.DataFrame, annual: pd.DataFrame) -> None:
+def chart_aeso_monthly_price(
+    monthly: pd.DataFrame, annual: pd.DataFrame, contract_price: float
+) -> None:
     name = "04_aeso_monthly_price"
     monthly = monthly.assign(month_start=pd.to_datetime(monthly["month_start"]))
     first_year, last_year = annual.index.min(), annual.index.max()
     first_avg = annual.loc[first_year, "avg_price_cad_mwh"]
     last_avg = annual.loc[last_year, "avg_price_cad_mwh"]
     verb = "fell" if last_avg < first_avg else "rose"
+    place = "below" if last_avg < contract_price else "above"
     title = (
-        f"Alberta's average pool price {verb} from {money(first_avg, 2)}/MWh in {first_year} "
-        f"to {money(last_avg, 2)}/MWh in {year_label(last_year, annual)}"
+        f"Alberta's pool price {verb} from {money(first_avg, 2)} to {money(last_avg, 2)}/MWh, "
+        f"{place} Ontario's {money(contract_price, 2)} contracts"
     )
     subtitle = (
         "Monthly average of hourly pool prices (blue line); grey segments show each "
-        "calendar-year average, labelled along the bottom."
+        f"calendar-year average, labelled along the bottom.\nDashed line: weighted average price "
+        f"of Ontario's LT2 energy contracts (IESO, May 2026). {last_year} = January to November."
     )
+    contract_label = f"Ontario LT2 energy contracts: {money(contract_price, 2)}"
     peak = monthly.loc[monthly["avg_price_cad_mwh"].idxmax()]
 
     # PNG
     fig, ax = new_figure(title, subtitle, SOURCE_AESO)
+    fig.subplots_adjust(top=0.8)
     ax.plot(monthly["month_start"], monthly["avg_price_cad_mwh"], color=SERIES_1, linewidth=2)
+    ax.axhline(contract_price, color=INK, linewidth=1.4, linestyle="--")
+    ax.text(
+        monthly["month_start"].max(), contract_price + 2, contract_label, ha="right", fontsize=9
+    )  # fmt: skip
     for year, row in annual.iterrows():
         months = monthly[monthly["year"] == year]["month_start"]
         start, end = months.min(), months.max() + pd.offsets.MonthEnd(0)
@@ -508,8 +518,14 @@ def chart_aeso_monthly_price(monthly: pd.DataFrame, annual: pd.DataFrame) -> Non
             hovertemplate=f"{year_label(year, annual)} average: "
             f"{money(row.avg_price_cad_mwh, 2)}/MWh<extra></extra>",
         )
-    style_plotly(fig, title, subtitle, SOURCE_AESO, "", "Average pool price ($/MWh)")
-    fig.update_layout(hovermode="closest", showlegend=False)
+    fig.add_hline(y=contract_price, line_color=INK, line_width=1.5, line_dash="dash")
+    fig.add_annotation(
+        x=1, xref="paper", xanchor="right", y=contract_price, yanchor="bottom",
+        text=contract_label, showarrow=False,
+    )  # fmt: skip
+    y_title = "Average pool price ($/MWh)"
+    style_plotly(fig, title, subtitle.replace("\n", "<br>"), SOURCE_AESO, "", y_title)
+    fig.update_layout(hovermode="closest", showlegend=False, margin={"t": 130})
     fig.update_yaxes(rangemode="tozero")
     save_html(fig, name)
 
@@ -927,16 +943,16 @@ def main() -> None:
     monthly = pd.read_csv(PROCESSED_DIR / "aeso_pool_price_monthly.csv")
     annual = pd.read_csv(PROCESSED_DIR / "aeso_pool_price_annual.csv").set_index("year")
     hourly = pd.read_csv(PROCESSED_DIR / "aeso_pool_price_hourly.csv")
+    findings = (PROCESSED_DIR / "analysis" / "key_findings.json").read_text(encoding="utf-8")
+    facts = json.loads(findings)["facts"]  # the numbers behind the findings
 
     chart_lt2_mw_by_technology(lt2)
     chart_lt2e1_project_prices(lt2)
     chart_storage_capacity_prices(lt2, earlier)
-    chart_aeso_monthly_price(monthly, annual)
+    chart_aeso_monthly_price(monthly, annual, facts["lt2e_avg_price"])
     chart_aeso_price_extremes(annual)
     chart_aeso_hour_of_day(hourly, annual)
 
-    findings = (PROCESSED_DIR / "analysis" / "key_findings.json").read_text(encoding="utf-8")
-    facts = json.loads(findings)["facts"]
     chart_battery_spread(facts)
     chart_same_demand(facts)
     chart_midday_discount(facts)

@@ -11,6 +11,7 @@ numbers will not match and the test fails.
 """
 
 import ast
+import json
 from pathlib import Path
 
 # pycel 1.0b30 still uses ast.Str, which was removed in Python 3.14.
@@ -32,7 +33,13 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
 WORKBOOK_PATH = PROJECT_ROOT / "outputs" / "excel" / "Canada_Renewables_Tracker.xlsx"
 
-REQUIRED_SHEETS = ["Summary", "IESO_LT2_Projects", "IESO_by_Technology", "AESO_Monthly"]
+REQUIRED_SHEETS = [
+    "Key_Findings",
+    "Summary",
+    "IESO_LT2_Projects",
+    "IESO_by_Technology",
+    "AESO_Monthly",
+]
 EXCEL_ERRORS = ("#DIV/0!", "#VALUE!", "#REF!", "#NAME?", "#N/A", "#NUM!", "#NULL!")
 
 
@@ -99,7 +106,17 @@ def test_workbook_exists():
 def test_required_sheets_present(workbook):
     for sheet in REQUIRED_SHEETS:
         assert sheet in workbook.sheetnames, sheet
-    assert workbook.sheetnames[:4] == REQUIRED_SHEETS  # in the order of the spec
+    assert workbook.sheetnames[:5] == REQUIRED_SHEETS  # findings first, then the detail
+    assert workbook.active.title == "Key_Findings"  # what a reader sees on opening the file
+
+
+def test_key_findings_sheet_matches_the_analysis(workbook):
+    path = PROCESSED_DIR / "analysis" / "key_findings.json"
+    findings = json.loads(path.read_text(encoding="utf-8"))["findings"]
+    sheet = workbook["Key_Findings"]
+    for row, finding in enumerate(findings, start=5):
+        cells = [sheet.cell(row=row, column=col).value for col in range(1, 6)]
+        assert cells == [finding[k] for k in ["market", "insight", "evidence", "so_what", "limit"]]
 
 
 @pytest.mark.parametrize(
