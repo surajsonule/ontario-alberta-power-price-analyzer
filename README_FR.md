@@ -21,7 +21,8 @@ prix horaires de l'AESO de janvier 2023 à novembre 2026.
 1. **Le prix du marché en Alberta est passé de bien au-dessus à bien au-dessous du prix d'un
    contrat en Ontario.** Il était en moyenne de 133,63 $/MWh en 2023 et de 33,84 $ en 2026
    (janvier à novembre). Les contrats d'énergie LT2 de l'Ontario sont en moyenne à 88,84 $, et
-   la moyenne mensuelle de l'Alberta est inférieure à ce prix chaque mois depuis février 2024.
+   la moyenne mensuelle de l'Alberta est inférieure à ce prix chaque mois depuis février 2024
+   (au plus près : 88,62 $ en juillet 2024).
    *Conséquence :* à ces prix, un nouveau projet éolien ou solaire en Alberta a besoin d'un
    contrat d'achat d'électricité ou d'autres revenus pour égaler un contrat LT2. En Ontario, le
    risque est de remporter le contrat, puis de construire en respectant le budget.
@@ -49,7 +50,10 @@ prix horaires de l'AESO de janvier 2023 à novembre 2026.
    *Conséquence :* comparer une offre pour la fenêtre 2 à des projets de même taille. Les projets
    solaires de 100 MW ou plus sont en moyenne à 82,97 $, et les plus petits à 96,00 $.
 
-**Comment lire ces chiffres :** les variations entre années comparent les mois de janvier à novembre.
+**Comment lire ces chiffres :** le prix ontarien s'applique à partir de mai 2030 environ, date à
+laquelle la SIERE prévoit la mise en service des projets. La comparaison montre donc les signaux
+d'aujourd'hui et n'est pas une prévision. Les variations entre années comparent les mois de janvier à
+novembre.
 L'écart exploitable par une batterie est un maximum (un cycle par jour, prix connus d'avance, aucune
 perte). Les heures de la mi-journée remplacent la production solaire, car ce projet n'a pas de
 données de production. Détails dans les [limites](#5-limites).
@@ -58,7 +62,7 @@ données de production. Détails dans les [limites](#5-limites).
 
 | | Ontario : remporter un contrat | Alberta : vendre sur le marché |
 |---|---|---|
-| Mode de rémunération | Prix fixé par une demande de propositions concurrentielle | Prix horaire du pool, de 0 $ à 1 000 $/MWh |
+| Mode de rémunération | Contrat de 20 ans, à un prix fixé par une demande de propositions concurrentielle | Prix horaire du pool, de 0 $ à 1 000 $/MWh |
 | Prix de l'énergie | **88,84 $/MWh** (moyenne LT2e-1, 2026) | **33,84 $/MWh** (2026, janvier à novembre), contre 133,63 $ en 2023 |
 | Stockage par batteries | 563,48 $/MW-jour ouvrable, soit au plus 402 $ par jour civil | Écart quotidien d'au plus 357 $ par MW avec 4 heures de stockage, 465 $ avec 8 heures |
 | Où se trouve le risque | Battre les autres offres, puis respecter le budget de construction | Le niveau des prix, le rabais de la mi-journée et quelques très bons jours |
@@ -331,7 +335,7 @@ fichier est répertorié dans [data/SOURCES.md](data/SOURCES.md).
 | Prix du stockage LT2c-1 par rapport à E-LT1 et à LT1 | Inférieur de 36 % et de 16 % | SIERE : inférieur de 36 % et de 16 % |
 | Prix moyen annuel du pool AESO, 2023 et 2024 | 133,63 $ et 62,78 $/MWh | Identique (AESO, 2024 Annual Market Statistics) |
 
-Ces vérifications sont automatisées : **205 tests `pytest`** couvrent l'extraction, le
+Ces vérifications sont automatisées : **206 tests `pytest`** couvrent l'extraction, le
 nettoyage, le traitement de l'heure, l'analyse, les formules Excel, les graphiques, le tableau de
 bord, les tables Power BI et le rapport Power BI. Un contrôle distinct (`03a_validate_data.py`)
 s'exécute à chaque reconstruction et produit
@@ -565,6 +569,10 @@ ORDER BY y.year;
 
 ## 5. Limites
 
+- **Les deux prix s'appliquent à des années différentes.** La SIERE prévoit la mise en service des
+  projets LT2e-1 à partir de mai 2030, avec des contrats de 20 ans. Les prix de l'Alberta sont ceux de
+  2023 à 2026. Ces données ne permettent pas de connaître le prix de 2030 en Alberta. Les prix ne sont
+  pas corrigés de l'inflation.
 - **Pas de données de production, donc pas de prix capté.** Le prix de la mi-journée remplace ce que
   gagne le solaire. Un vrai prix capté par le solaire ou l'éolien exige la production horaire par type
   de combustible.
@@ -648,7 +656,7 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 
 python run_all.py      # reconstruit toutes les données traitées et les livrables à partir de data/raw/
-pytest                 # exécute les 205 tests de qualité des données
+pytest                 # exécute les 206 tests de qualité des données
 python run_all.py --test   # les deux en une seule étape
 ```
 

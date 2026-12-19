@@ -14,6 +14,7 @@ from pathlib import Path
 
 import duckdb
 import pandas as pd
+import pdfplumber
 import pytest
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -48,6 +49,14 @@ def saved() -> dict:
 @pytest.fixture(scope="module")
 def facts(saved) -> dict:
     return saved["facts"]
+
+
+def test_contract_facts_are_in_the_ieso_overview():
+    """The two facts quoted about LT2 contracts, checked against IESO's own document."""
+    path = PROJECT_ROOT / "data" / "raw" / "ieso" / "LT2-W1-results-overview.pdf"
+    with pdfplumber.open(path) as pdf:
+        assert "Contract terms are 20 years" in pdf.pages[2].extract_text()
+        assert "May 2030: Projects expected to come into service" in pdf.pages[10].extract_text()
 
 
 @pytest.fixture(scope="module")

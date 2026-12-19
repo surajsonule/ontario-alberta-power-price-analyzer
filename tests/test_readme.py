@@ -99,6 +99,7 @@ def finding_numbers() -> dict[str, list[str]]:
     names = analysis("ieso_developers").groupby("developer")["contract_mw"].sum()
     money_2 = [
         *(f[k] for k in ("same_demand_first", "same_demand_last", "lowest_bid_price")),
+        f["closest_month_price"],
         *(f[k] for k in ("lt2e_avg_without_lowest", "lt2e_median_price", "solar_large_price")),
         *(f[k] for k in ("solar_large_without_lowest", "solar_small_price")),
         *(f[k] for k in ("storage_large_price_elt1", "storage_large_price_lt1")),

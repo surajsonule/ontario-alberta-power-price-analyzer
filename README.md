@@ -18,7 +18,7 @@ January 2023 to November 2026.
 1. **Alberta's market price went from well above an Ontario contract price to well below it.**
    It averaged $133.63/MWh in 2023 and $33.84 in 2026 (January–November). Ontario's LT2 energy
    contracts average $88.84, and Alberta's monthly average has been below that every month
-   since February 2024.
+   since February 2024 (closest: $88.62 in July 2024).
    *So what:* at these prices, new wind or solar in Alberta needs a power purchase agreement or
    other revenue to match an LT2 contract. In Ontario, the risk is winning the contract and
    building on budget.
@@ -40,8 +40,9 @@ January 2023 to November 2026.
    *So what:* compare a Window 2 bid with projects of its own size. Solar of 100 MW or more
    averaged $82.97, smaller solar $96.00.
 
-**How to read these numbers:** changes between years compare January–November of both years. The
-battery spread is a ceiling (one cycle a day, perfect foresight, no losses). Midday hours stand
+**How to read these numbers:** the Ontario price applies from about May 2030, when IESO expects
+the projects to come into service, so the comparison shows today's signals and is not a forecast.
+Changes between years compare January–November of both years. The battery spread is a ceiling (one cycle a day, perfect foresight, no losses). Midday hours stand
 in for solar output, because this project has no generation data. More in
 [Limitations](#5-limitations).
 
@@ -49,7 +50,7 @@ in for solar output, because this project has no generation data. More in
 
 | | Ontario: win a contract | Alberta: sell to the market |
 |---|---|---|
-| How a project is paid | Price fixed by a competitive RFP | Hourly pool price, from $0 to $1,000/MWh |
+| How a project is paid | 20-year contract, at a price set by a competitive RFP | Hourly pool price, from $0 to $1,000/MWh |
 | Energy price | **$88.84/MWh** (LT2e-1 average, 2026) | **$33.84/MWh** (2026, January–November), from $133.63 in 2023 |
 | Battery storage | $563.48/MW-business day, or at most $402 per calendar day | A daily spread of at most $357 per MW with 4 hours of storage, $465 with 8 hours |
 | Where the risk sits | Winning against other bids, then building on budget | The price level, the midday discount and a few very good days |
@@ -303,7 +304,7 @@ The raw files are committed in `data/raw/` and never edited. Every file is liste
 | LT2c-1 storage price vs E-LT1 and LT1 | 36% and 16% lower | IESO: 36% and 16% lower |
 | AESO annual average pool price 2023 and 2024 | $133.63 and $62.78/MWh | Same (AESO 2024 Annual Market Statistics) |
 
-These checks run as automated tests: **205 `pytest` tests** cover the extraction, cleaning,
+These checks run as automated tests: **206 `pytest` tests** cover the extraction, cleaning,
 time handling, the analysis, the Excel formulas, the charts, the dashboard, the Power BI tables
 and the Power BI report. A separate gate (`03a_validate_data.py`) runs on every rebuild and
 writes [VALIDATION_REPORT.md](data/processed/VALIDATION_REPORT.md).
@@ -536,6 +537,9 @@ ORDER BY y.year;
 
 ## 5. Limitations
 
+- **The two prices apply to different years.** IESO expects the LT2e-1 projects in service from
+  May 2030, on 20-year contracts. Alberta's prices are those of 2023 to 2026. Nobody can read
+  Alberta's 2030 price from this data. Prices are not adjusted for inflation.
 - **No generation data, so no capture price.** The midday price is a stand-in for what solar
   earns. A true solar or wind capture price needs hourly output by fuel type.
 - **The battery spread is a ceiling.** It assumes one cycle a day, perfect knowledge of prices
@@ -614,7 +618,7 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 
 python run_all.py      # rebuild all processed data and outputs from data/raw/
-pytest                 # run the 205 data-quality tests
+pytest                 # run the 206 data-quality tests
 python run_all.py --test   # both in one step
 ```
 

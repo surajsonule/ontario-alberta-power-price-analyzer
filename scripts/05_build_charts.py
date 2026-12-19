@@ -146,6 +146,10 @@ def style_plotly(fig, title: str, subtitle: str, source: str, x_title: str, y_ti
             f"{subtitle}</span>",
             "x": 0.01,
             "xanchor": "left",
+            # 18 px from the top at any window height, so it never reaches the legend
+            "y": 1,
+            "yanchor": "top",
+            "pad": {"t": 18},
         },
         font={"family": FONT_CSS, "size": 13, "color": INK},
         plot_bgcolor="white",
@@ -161,7 +165,9 @@ def style_plotly(fig, title: str, subtitle: str, source: str, x_title: str, y_ti
         xref="paper",
         yref="paper",
         x=0,
-        y=-0.16,
+        y=0,
+        yanchor="top",
+        yshift=-60,  # px below the axis, under the axis title
         showarrow=False,
         xanchor="left",
         font={"size": 11, "color": INK_SECONDARY},
@@ -245,6 +251,7 @@ def chart_lt2_mw_by_technology(lt2: pd.DataFrame) -> None:
     style_plotly(
         fig, title, subtitle.replace("\n", "<br>"), SOURCE_IESO, "Contract capacity (MW)", ""
     )
+    fig.update_xaxes(range=[0, data["mw"].max() * 1.15])
     fig.update_layout(margin={"t": 130})
     save_html(fig, name)
 
@@ -336,10 +343,8 @@ def chart_lt2e1_project_prices(lt2: pd.DataFrame) -> None:
     style_plotly(
         fig, title, subtitle.replace("\n", "<br>"), SOURCE_IESO, "Contract price ($/MWh)", ""
     )
-    fig.update_yaxes(categoryorder="array", categoryarray=priced["project_name"][::-1].tolist())
-    fig.update_layout(
-        height=620, margin={"t": 140, "l": 230}, legend={"y": -0.12, "yanchor": "top"}
-    )
+    fig.update_yaxes(categoryorder="array", categoryarray=priced["project_name"].tolist())
+    fig.update_layout(height=620, margin={"t": 140, "l": 230})
     save_html(fig, name)
 
 
@@ -705,8 +710,10 @@ def chart_battery_spread(facts: dict) -> None:
             x=years,
             y=spread,
             marker_color=SERIES_1,
-            text=[money(value) for value in spread],
-            textposition="outside",
+            text=[f"<b>{money(value)}</b>" for value in spread],
+            textposition="inside",
+            insidetextanchor="end",
+            insidetextfont_color="white",
             customdata=data[["median_spread_4h", "top_10pct_days_share_4h"]],
             hovertemplate=(
                 "<b>%{x}</b> (Jan–Nov)<br>Average day: $%{y:,.0f}/MW<br>Middle day: "
@@ -717,12 +724,12 @@ def chart_battery_spread(facts: dict) -> None:
     )
     fig.add_hline(y=contract, line_color=INK, line_width=1.5, line_dash="dash")
     fig.add_annotation(
-        x=1, xref="paper", xanchor="right", y=contract, yanchor="bottom", yshift=26,
-        text=contract_label, showarrow=False,
+        x=len(years) - 0.65, xanchor="left", y=contract, yanchor="bottom", yshift=4, align="left",
+        text=contract_label.replace(": ", ":<br>").replace(" per ", "<br>per "), showarrow=False,
     )  # fmt: skip
     y_title = "Average daily spread ($/MW-day)"
     style_plotly(fig, title, subtitle.replace("\n", "<br>"), source, "", y_title)
-    fig.update_xaxes(type="category")
+    fig.update_xaxes(type="category", range=[-0.5, len(years) + 0.15])
     fig.update_layout(margin={"t": 130}, showlegend=False)
     save_html(fig, name)
 
@@ -839,7 +846,7 @@ def chart_midday_discount(facts: dict) -> None:
     )  # fmt: skip
     fig.update_xaxes(tickvals=list(range(0, 24, 2)), ticktext=hour_labels[::2])
     fig.update_yaxes(rangemode="tozero")
-    fig.update_layout(hovermode="x unified", margin={"t": 140})
+    fig.update_layout(hovermode="x unified", margin={"t": 150})
     save_html(fig, name)
 
 

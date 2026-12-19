@@ -503,6 +503,7 @@ def write_findings(f: dict) -> list[dict]:
     midday_start, midday_end = CHOICES["midday_hours"]
     level = f"{CHOICES['participation_pct']}%"
     below_since = f"{pd.Timestamp(f['below_lt2e_since'] + '-01'):%B %Y}"  # "February 2024"
+    closest = f"{pd.Timestamp(f['closest_month'] + '-01'):%B %Y}"
 
     claim(f["avg_price_first"] > f["lt2e_avg_price"] > f["avg_price_last"], "crossover")
     claim(f["months_below_lt2e"] >= 12, "crossover: below the contract price for a year or more")
@@ -526,13 +527,17 @@ def write_findings(f: dict) -> list[dict]:
             "evidence": f"Alberta averaged {money(f['avg_price_first'])}/MWh in {first} and "
             f"{money(f['avg_price_last'])} in {last} (January to November). Ontario's LT2 energy "
             f"contracts average {money(f['lt2e_avg_price'])}. Alberta's monthly average has been "
-            f"below that every month since {below_since}. Single hours above it fell from "
+            f"below that every month since {below_since} (closest: "
+            f"{money(f['closest_month_price'])} in {closest}). Single hours above it fell from "
             f"{f['above_lt2e_first']:.0%} of {first} to {f['above_lt2e_last']:.0%} of {last}.",
             "so_what": "At these prices, new wind or solar in Alberta needs a power purchase "
             "agreement or other revenue to match an LT2 contract. In Ontario the price is set by "
             "contract, so the risk is winning it and building on budget.",
-            "limit": "Compares prices per MWh only. Build costs, output and contract terms are "
-            "not modelled.",
+            # 20 years and May 2030: IESO, LT2 Window 1 results overview (April 2026), pages 3, 11
+            "limit": "The two prices apply to different years: Ontario's 20-year contracts pay "
+            "once a project is running, which IESO expects from May 2030, while Alberta's prices "
+            f"are those of {first} to {last}. This compares today's signals; it is not a forecast. "
+            "Build costs and output are not modelled.",
         },
         {
             "id": "battery",
@@ -656,6 +661,10 @@ def main(out_dir: Path = OUT_DIR) -> None:
     }
     since, count = months_below(hourly, facts["lt2e_avg_price"])
     facts |= {"below_lt2e_since": since, "months_below_lt2e": count}
+    # The month that came closest to Ontario's price since then
+    months = hourly.groupby(["year", "month"])["price"].mean().tail(max(count, 1))
+    year, month = months.idxmax()
+    facts |= {"closest_month": f"{year}-{month:02d}", "closest_month_price": float(months.max())}
     findings = write_findings(facts)
     rounded = {key: round(v, 4) if isinstance(v, float) else v for key, v in facts.items()}
     text = json.dumps({"findings": findings, "facts": rounded}, indent=2, ensure_ascii=False)
