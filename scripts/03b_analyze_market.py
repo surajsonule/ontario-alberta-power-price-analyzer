@@ -8,6 +8,7 @@ Output  data/processed/analysis/
   aeso_battery_spread.csv   per year: dearest minus cheapest hours of each day
   aeso_same_demand.csv      first and last year compared at equal demand
   aeso_midday_discount.csv  per year: midday price against the average, April to September
+  aeso_summer_hours.csv     price by hour of day, April to September, against the average
   aeso_zero_price_runs.csv  per year: how the $0 hours cluster
   aeso_month_hour.csv       average price per year, month and hour of day (heatmap)
   aeso_duration_curve.csv   price exceeded during x% of the hours, per year
@@ -201,6 +202,15 @@ def midday_discount(hourly: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def summer_hours(hourly: pd.DataFrame) -> pd.DataFrame:
+    """Price by hour of day, April to September, divided by the average price of the season."""
+    season = hourly[hourly["month"].between(*CHOICES["midday_months"])]
+    average = season.groupby("year")["price"].mean()
+    table = season.groupby(["year", "hour"])["price"].mean().rename("avg_price").reset_index()
+    table["price_to_avg"] = table["avg_price"] / table["year"].map(average)
+    return table
+
+
 def zero_price_runs(year: pd.DataFrame) -> dict:
     """How the $0 hours cluster: a block = $0 hours that follow each other."""
     at_zero = year["price"] <= 0
@@ -354,6 +364,20 @@ def market_comparison(hourly: pd.DataFrame, projects: pd.DataFrame) -> pd.DataFr
     return pd.DataFrame(rows)
 
 
+def months_below(hourly: pd.DataFrame, price: float) -> tuple[str, int]:
+    """Since which month, and for how many months in a row, Alberta's average is below a price."""
+    monthly = hourly.groupby(["year", "month"])["price"].mean()
+    count = 0
+    for average in reversed(monthly.tolist()):  # from the newest month, going back
+        if average >= price:
+            break
+        count += 1
+    if count == 0:
+        return "", 0
+    year, month = monthly.index[-count]
+    return f"{year}-{month:02d}", count
+
+
 # ---------------------------------------------------------------------------
 # 5. The numbers behind the findings
 # ---------------------------------------------------------------------------
@@ -474,8 +498,10 @@ def write_findings(f: dict) -> list[dict]:
     first, last = f["first_year"], f["last_year"]
     midday_start, midday_end = CHOICES["midday_hours"]
     level = f"{CHOICES['participation_pct']}%"
+    below_since = f"{pd.Timestamp(f['below_lt2e_since'] + '-01'):%B %Y}"  # "February 2024"
 
     claim(f["avg_price_first"] > f["lt2e_avg_price"] > f["avg_price_last"], "crossover")
+    claim(f["months_below_lt2e"] >= 12, "crossover: below the contract price for a year or more")
     claim(f["spread_change"] < -0.5, "battery: the spread fell by more than half")
     claim(f["evening_to_avg_last"] > f["evening_to_avg_first"], "battery: the ratio grew")
     claim(f["same_demand_change"] < -0.5, "same_demand: much lower price at equal demand")
@@ -494,9 +520,9 @@ def write_findings(f: dict) -> list[dict]:
             "to well below it.",
             "evidence": f"Alberta averaged {money(f['avg_price_first'])}/MWh in {first} and "
             f"{money(f['avg_price_last'])} in {last} (January to November). Ontario's LT2 energy "
-            f"contracts average {money(f['lt2e_avg_price'])}. Alberta paid more than that in "
-            f"{f['above_lt2e_first']:.1%} of hours in {first}, and in {f['above_lt2e_last']:.1%} "
-            f"in {last}.",
+            f"contracts average {money(f['lt2e_avg_price'])}. Alberta's monthly average has been "
+            f"below that every month since {below_since}. Single hours above it fell from "
+            f"{f['above_lt2e_first']:.0%} of {first} to {f['above_lt2e_last']:.0%} of {last}.",
             "so_what": "At these prices, new wind or solar in Alberta needs a power purchase "
             "agreement or other revenue to match an LT2 contract. In Ontario the price is set by "
             "contract, so the risk is winning it and building on budget.",
@@ -596,6 +622,7 @@ def build_tables(hourly: pd.DataFrame, projects: pd.DataFrame) -> dict[str, pd.D
         "aeso_battery_spread": per_year(hourly, battery_spread),
         "aeso_same_demand": same_demand(hourly),
         "aeso_midday_discount": midday_discount(hourly),
+        "aeso_summer_hours": summer_hours(hourly),
         "aeso_zero_price_runs": per_year(hourly, zero_price_runs),
         "aeso_month_hour": month_hour(hourly),
         "aeso_duration_curve": duration_curve(hourly),
@@ -622,6 +649,8 @@ def main(out_dir: Path = OUT_DIR) -> None:
         **alberta_facts(tables, first, last),
         **ontario_facts(tables, projects),
     }
+    since, count = months_below(hourly, facts["lt2e_avg_price"])
+    facts |= {"below_lt2e_since": since, "months_below_lt2e": count}
     findings = write_findings(facts)
     rounded = {key: round(v, 4) if isinstance(v, float) else v for key, v in facts.items()}
     text = json.dumps({"findings": findings, "facts": rounded}, indent=2, ensure_ascii=False)

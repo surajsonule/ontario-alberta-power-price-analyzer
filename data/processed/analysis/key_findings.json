@@ -4,7 +4,7 @@
       "id": "crossover",
       "market": "Ontario and Alberta",
       "insight": "Alberta's market price went from well above an Ontario contract price to well below it.",
-      "evidence": "Alberta averaged $133.63/MWh in 2023 and $33.84 in 2026 (January to November). Ontario's LT2 energy contracts average $88.84. Alberta paid more than that in 30.6% of hours in 2023, and in 4.7% in 2026.",
+      "evidence": "Alberta averaged $133.63/MWh in 2023 and $33.84 in 2026 (January to November). Ontario's LT2 energy contracts average $88.84. Alberta's monthly average has been below that every month since February 2024. Single hours above it fell from 31% of 2023 to 5% of 2026.",
       "so_what": "At these prices, new wind or solar in Alberta needs a power purchase agreement or other revenue to match an LT2 contract. In Ontario the price is set by contract, so the risk is winning it and building on budget.",
       "limit": "Compares prices per MWh only. Build costs, output and contract terms are not modelled."
     },
@@ -113,6 +113,8 @@
     "storage_large_price_elt1": 840.5181,
     "storage_large_price_lt1": 658.8395,
     "storage_large_price_lt2c1": 563.4773,
-    "storage_large_change": -0.3296
+    "storage_large_change": -0.3296,
+    "below_lt2e_since": "2024-02",
+    "months_below_lt2e": 34
   }
 }

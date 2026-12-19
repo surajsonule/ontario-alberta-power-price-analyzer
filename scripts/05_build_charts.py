@@ -1,6 +1,6 @@
 """Build the project charts, each as a static PNG and an interactive HTML page.
 
-Run:  python scripts/05_build_charts.py   (after scripts 01-03)
+Run:  python scripts/05_build_charts.py   (after scripts 01-03b)
 
 Output
 ------
@@ -15,6 +15,10 @@ Charts
   04_aeso_monthly_price          Alberta monthly average pool price, 2023-2026
   05_aeso_price_extremes         Alberta hours at $0 and above $500 per year
   06_aeso_hour_of_day            Alberta average price by hour of day, per year
+  07_battery_spread              Alberta daily price spread vs the Ontario storage contract
+  08_same_demand                 Alberta prices at equal demand, first and last year
+  09_midday_discount             Alberta summer price by hour, relative to the average
+  10_month_hour_heatmap          Alberta price by month and hour, first and last year
 
 Design rules used (so the charts are consistent and honest)
 ----------------------------------------------------------
@@ -26,6 +30,8 @@ Design rules used (so the charts are consistent and honest)
   (never in the series colour); units on every axis; a source line on every chart.
 """
 
+import json
+import tomllib
 from pathlib import Path
 
 import matplotlib
@@ -35,8 +41,10 @@ import matplotlib.dates as mdates  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 import plotly.graph_objects as go  # noqa: E402
+from matplotlib.colors import BoundaryNorm, ListedColormap  # noqa: E402
 from matplotlib.patches import Patch  # noqa: E402
 from matplotlib.ticker import StrMethodFormatter  # noqa: E402
+from plotly.subplots import make_subplots  # noqa: E402
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
@@ -44,6 +52,7 @@ PNG_DIR = PROJECT_ROOT / "outputs" / "charts" / "png"
 HTML_DIR = PROJECT_ROOT / "outputs" / "charts" / "html"
 
 TIMEZONE = "America/Edmonton"
+CHOICES = tomllib.loads((PROJECT_ROOT / "config.toml").read_text(encoding="utf-8"))["analysis"]
 
 # ---------------------------------------------------------------------------
 # Colours and text styles
@@ -250,13 +259,15 @@ def chart_lt2e1_project_prices(lt2: pd.DataFrame) -> None:
     average = weighted_average(priced, "expected_annual_production_mwh")
     unpriced = energy.loc[energy["price"].isna(), "project_name"].tolist()
 
+    above = int((priced["price"] > average).sum())
     title = (
-        f"LT2e-1 contract prices range from {money(priced['price'].min(), 2)} "
-        f"to {money(priced['price'].max(), 2)}/MWh"
+        f"One low bid pulls down the LT2 energy average: {above} of {len(priced)} projects "
+        "are priced above it"
     )
     subtitle = (
-        f"{len(priced)} projects in IESO's May 2026 price table, lowest price at the top. "
-        f"Weighted average {money(average, 2)}/MWh (by expected MWh, IESO's method)."
+        f"LT2e-1 contract prices, {money(priced['price'].min(), 2)} to "
+        f"{money(priced['price'].max(), 2)}/MWh, lowest at the top (IESO, May 2026). "
+        f"Weighted average {money(average, 2)}/MWh, by expected MWh."
     )
     if unpriced:
         subtitle += f"\nNo published price: {', '.join(unpriced)}."
@@ -626,6 +637,290 @@ def chart_aeso_hour_of_day(hourly: pd.DataFrame, annual: pd.DataFrame) -> None:
     save_html(fig, name)
 
 
+# ---------------------------------------------------------------------------
+# Charts 7-10: the key findings (numbers from scripts/03b_analyze_market.py)
+# ---------------------------------------------------------------------------
+def read_analysis(name: str) -> pd.DataFrame:
+    return pd.read_csv(PROCESSED_DIR / "analysis" / f"{name}.csv")
+
+
+def chart_battery_spread(facts: dict) -> None:
+    name = "07_battery_spread"
+    data = read_analysis("aeso_battery_spread")
+    data = data[data["months"] == "same months"]
+    years, spread = data["year"].astype(str), data["avg_spread_4h"]
+    contract = facts["lt2c_per_calendar_day_max"]
+    title = (
+        f"The daily price spread a battery can trade in Alberta fell "
+        f"{-facts['spread_change']:.0%} in three years"
+    )
+    subtitle = (
+        "Average of each day's four dearest hours minus its four cheapest, per MW. January to "
+        "November of each year.\nA ceiling for one cycle a day: perfect foresight, no losses."
+    )
+    contract_label = f"Ontario LT2 storage contract: at most {money(contract)} per calendar day"
+    contract_price = money(facts["storage_price_lt2c1"], 2)
+    source = f"{SOURCE_AESO} IESO LT2c-1 results: {contract_price}/MW-business day x 5/7."
+
+    # PNG
+    fig, ax = new_figure(title, subtitle, source, height=5.2)
+    fig.subplots_adjust(top=0.78, bottom=0.15)
+    ax.bar(years, spread, color=SERIES_1, width=0.42)
+    for i, value in enumerate(spread):  # inside the bar, clear of the contract line
+        label = money(value)
+        ax.text(i, value - 25, label, ha="center", va="top", color="white", fontweight="bold")
+    ax.axhline(contract, color=INK, linewidth=1.4, linestyle="--")
+    # Space to the right of the last bar for the name of the line
+    ax.set_xlim(-0.5, len(years) + 0.15)
+    ax.text(
+        len(years) - 0.65,
+        contract + 18,
+        contract_label.replace(": ", ":\n").replace(" per ", "\nper "),
+        fontsize=9.5,
+        va="bottom",
+    )
+    ax.set_ylabel("Average daily spread ($/MW-day)")
+    ax.set_ylim(0, spread.max() * 1.12)
+    save_png(fig, name)
+
+    # HTML
+    fig = go.Figure(
+        go.Bar(
+            x=years,
+            y=spread,
+            marker_color=SERIES_1,
+            text=[money(value) for value in spread],
+            textposition="outside",
+            customdata=data[["median_spread_4h", "top_10pct_days_share_4h"]],
+            hovertemplate=(
+                "<b>%{x}</b> (Jan–Nov)<br>Average day: $%{y:,.0f}/MW<br>Middle day: "
+                "$%{customdata[0]:,.0f}/MW<br>Best 10% of days hold %{customdata[1]:.0%} of the "
+                "total<extra></extra>"
+            ),
+        )
+    )
+    fig.add_hline(y=contract, line_color=INK, line_width=1.5, line_dash="dash")
+    fig.add_annotation(
+        x=1, xref="paper", xanchor="right", y=contract, yanchor="bottom", yshift=26,
+        text=contract_label, showarrow=False,
+    )  # fmt: skip
+    y_title = "Average daily spread ($/MW-day)"
+    style_plotly(fig, title, subtitle.replace("\n", "<br>"), source, "", y_title)
+    fig.update_xaxes(type="category")
+    fig.update_layout(margin={"t": 130}, showlegend=False)
+    save_html(fig, name)
+
+
+def chart_same_demand(facts: dict) -> None:
+    name = "08_same_demand"
+    data = read_analysis("aeso_same_demand")
+    data = data[data["compared"]]
+    demand = (data["demand_from_mw"] + data["demand_to_mw"]) / 2  # middle of each step
+    first, last = facts["first_year"], facts["last_year"]
+    title = (
+        f"At equal demand, Alberta prices were {-facts['same_demand_change']:.0%} lower in "
+        f"{last} than in {first}: demand is not the cause"
+    )
+    subtitle = (
+        "Average pool price of the hours in each 250 MW step of demand, January to November of "
+        f"both years.\nSteps with fewer than 24 hours in either year are left out "
+        f"({facts['same_demand_hours_covered']:.0%} of {first} hours are covered)."
+    )
+    x_title = "Alberta demand (MW, Alberta Internal Load)"
+
+    # PNG
+    fig, ax = new_figure(title, subtitle, SOURCE_AESO, height=5.4)
+    fig.subplots_adjust(top=0.78, bottom=0.18)
+    for year in (first, last):
+        price = data[f"avg_price_{year}"]
+        ax.plot(demand, price, color=YEAR_COLOURS[year], linewidth=2, marker="o", markersize=6)
+        ax.text(demand.iloc[-1] + 45, price.iloc[-1], str(year), va="center", fontsize=10.5)
+    ax.xaxis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
+    ax.set_xlim(demand.min() - 80, demand.max() + 260)
+    ax.set_ylim(0, data[f"avg_price_{first}"].max() * 1.1)
+    ax.set_xlabel(x_title)
+    ax.set_ylabel("Average pool price ($/MWh)")
+    save_png(fig, name)
+
+    # HTML
+    fig = go.Figure()
+    for year in (first, last):
+        fig.add_scatter(
+            x=demand,
+            y=data[f"avg_price_{year}"],
+            mode="lines+markers",
+            name=str(year),
+            line={"color": YEAR_COLOURS[year], "width": 2},
+            marker={"size": 8},
+            customdata=data[["demand_from_mw", "demand_to_mw", f"hours_{year}"]],
+            hovertemplate=f"<b>{year}</b>: "
+            + "$%{y:,.2f}/MWh<br>Demand %{customdata[0]:,} to %{customdata[1]:,} MW"
+            "<br>%{customdata[2]:,} hours<extra></extra>",
+        )
+    y_title = "Average pool price ($/MWh)"
+    style_plotly(fig, title, subtitle.replace("\n", "<br>"), SOURCE_AESO, x_title, y_title)
+    fig.update_xaxes(tickformat=",")
+    fig.update_yaxes(rangemode="tozero")
+    fig.update_layout(margin={"t": 140})
+    save_html(fig, name)
+
+
+def chart_midday_discount(facts: dict) -> None:
+    name = "09_midday_discount"
+    start, end = CHOICES["midday_hours"]
+    data = read_analysis("aeso_summer_hours")
+    # One row per hour of day, one column per year
+    profile = data.pivot_table(index="hour", columns="year", values="avg_price")
+    relative = data.pivot_table(index="hour", columns="year", values="price_to_avg")
+    first, last = facts["first_year"], facts["last_year"]
+    title = (
+        f"Alberta's summer midday hours went from full price in {first} to a "
+        f"{1 - facts['midday_to_avg_last']:.0%} discount in {last}"
+    )
+    subtitle = (
+        "Price by hour of day divided by the average price, April to September. 1.0 = the average "
+        f"hour.\nShaded: {start}:00 to {end + 1}:00, a stand-in for solar output (this project has "
+        "no generation data)."
+    )
+    hour_labels = [f"{h:02d}:00" for h in relative.index]
+
+    # PNG
+    fig, ax = new_figure(title, subtitle, SOURCE_AESO, height=5.6)
+    fig.subplots_adjust(top=0.79, bottom=0.17)
+    ax.axvspan(start - 0.5, end + 0.5, color="#f2f2f2", zorder=0)
+    ax.axhline(1, color=INK_SECONDARY, linewidth=1)
+    for y in relative.columns:
+        ax.plot(relative.index, relative[y], color=YEAR_COLOURS[y], linewidth=2, label=str(y))
+    ax.yaxis.set_major_formatter(StrMethodFormatter("{x:.1f}"))
+    ax.set_xticks(range(0, 24, 2), hour_labels[::2])
+    ax.set_xlim(-0.3, 23.3)
+    ax.set_ylim(0, relative.max().max() * 1.08)
+    ax.set_xlabel("Hour of day (hour beginning)")
+    ax.set_ylabel("Price relative to the average hour")
+    ax.legend(loc="upper left", frameon=False)
+    save_png(fig, name)
+
+    # HTML
+    fig = go.Figure()
+    fig.add_vrect(
+        x0=start - 0.5, x1=end + 0.5, fillcolor="#f2f2f2", line_width=0, layer="below"
+    )  # fmt: skip
+    for y in relative.columns:
+        fig.add_scatter(
+            x=list(relative.index),
+            y=relative[y],
+            mode="lines",
+            name=str(y),
+            line={"color": YEAR_COLOURS[y], "width": 2},
+            customdata=profile[y],
+            hovertemplate="%{y:.2f} times the average ($%{customdata:,.2f}/MWh)",
+        )
+    fig.add_hline(y=1, line_color=INK_SECONDARY, line_width=1)
+    y_title = "Price relative to the average hour"
+    style_plotly(
+        fig, title, subtitle.replace("\n", "<br>"), SOURCE_AESO, "Hour of day (hour beginning)",
+        y_title,
+    )  # fmt: skip
+    fig.update_xaxes(tickvals=list(range(0, 24, 2)), ticktext=hour_labels[::2])
+    fig.update_yaxes(rangemode="tozero")
+    fig.update_layout(hovermode="x unified", margin={"t": 140})
+    save_html(fig, name)
+
+
+def chart_month_hour(facts: dict) -> None:
+    name = "10_month_hour_heatmap"
+    data = read_analysis("aeso_month_hour")
+    first, last = facts["first_year"], facts["last_year"]
+    # Price classes in $/MWh, one blue from light (cheap) to dark (dear)
+    limits = [0, 25, 50, 100, 200, 400, 1000]
+    labels = ["under $25", "$25 to $50", "$50 to $100", "$100 to $200", "$200 to $400", "over $400"]
+    colours = ["#cce3fd", "#9dc8f7", "#6aabf1", "#257de0", "#1b64be", "#0e3d7e"]
+    months = [f"{pd.Timestamp(2024, m, 1):%b}" for m in range(1, 13)]
+    grids = {
+        year: data[data["year"] == year]
+        .pivot_table(index="hour", columns="month", values="avg_price")
+        .reindex(columns=range(1, 13))  # December 2026 stays empty
+        for year in (first, last)
+    }
+    dear = {year: int((grid >= 100).sum().sum()) for year, grid in grids.items()}
+    cells = {year: int(grid.notna().sum().sum()) for year, grid in grids.items()}
+    dear_hours = grids[last].index[(grids[last] >= 100).any(axis=1)]
+    title = (
+        f"Average prices of $100 or more filled {dear[first] / cells[first]:.0%} of the calendar "
+        f"in {first}; in {last}, {dear[last] / cells[last]:.0%}"
+    )
+    subtitle = (
+        "Average pool price by month and hour of day, $/MWh. In "
+        f"{last}, every average of $100 or more falls between {dear_hours.min()}:00 and "
+        f"{dear_hours.max() + 1}:00.\n{last} covers January to November."
+    )
+
+    # PNG: two panels with the same colour classes
+    fig, axes = plt.subplots(1, 2, figsize=(10, 6.4), dpi=150, sharey=True)
+    fig.subplots_adjust(left=0.08, right=0.97, top=0.79, bottom=0.17, wspace=0.07)
+    fig.text(0.02, 0.955, title, fontsize=13.5, fontweight="bold", va="top")
+    fig.text(0.02, 0.905, subtitle, fontsize=9.5, color=INK_SECONDARY, va="top")
+    fig.text(0.02, 0.02, SOURCE_AESO, fontsize=8, color=INK_SECONDARY, va="bottom")
+    colour_map = ListedColormap(colours)
+    norm = BoundaryNorm(limits, colour_map.N)
+    for ax, (year, grid) in zip(axes, grids.items(), strict=True):
+        edges_x, edges_y = range(0, 13), range(0, 25)
+        ax.pcolormesh(
+            edges_x, edges_y, grid, cmap=colour_map, norm=norm, edgecolors="white", linewidth=0.8
+        )
+        ax.set_title(str(year), fontsize=11, loc="left", color=INK)
+        ax.set_xticks([m + 0.5 for m in range(12)], months)
+        ax.set_yticks([h + 0.5 for h in range(0, 24, 3)], [f"{h:02d}:00" for h in range(0, 24, 3)])
+        ax.set_xlim(0, 12)
+        ax.set_ylim(24, 0)  # midnight at the top
+        for m in range(12):
+            if grid[m + 1].isna().all():
+                ax.text(
+                    m + 0.5, 12, "no data yet", rotation=90, ha="center", va="center",
+                    fontsize=9, color=INK_SECONDARY,
+                )  # fmt: skip
+        ax.tick_params(length=0)
+        for side in ax.spines.values():
+            side.set_visible(False)
+    axes[0].set_ylabel("Hour of day (hour beginning)")
+    handles = [Patch(color=c, label=label) for c, label in zip(colours, labels, strict=True)]
+    fig.legend(
+        handles=handles, loc="lower center", bbox_to_anchor=(0.52, 0.055), ncol=6, frameon=False,
+        fontsize=9,
+    )  # fmt: skip
+    save_png(fig, name)
+
+    # HTML: the cells hold the class number (0-5); the hover shows the price
+    steps = [[i / 6 + part, c] for i, c in enumerate(colours) for part in (0, 1 / 6)]
+    fig = make_subplots(
+        rows=1, cols=2, shared_yaxes=True, horizontal_spacing=0.04,
+        subplot_titles=[str(first), str(last)],
+    )  # fmt: skip
+    for column, (year, grid) in enumerate(grids.items(), start=1):
+        classes = grid.apply(lambda c: pd.cut(c, limits, labels=False, include_lowest=True))
+        fig.add_heatmap(
+            z=classes.to_numpy(dtype=float),
+            x=months,
+            y=[f"{h:02d}:00" for h in grid.index],
+            customdata=grid.round(2).to_numpy(),
+            colorscale=steps,
+            zmin=-0.5,
+            zmax=5.5,
+            xgap=1,
+            ygap=1,
+            showscale=column == 2,
+            colorbar={"tickvals": list(range(6)), "ticktext": labels, "title": "$/MWh"},
+            hovertemplate=f"<b>%{{x}} {year}, %{{y}}</b><br>"
+            "$%{customdata:,.2f}/MWh<extra></extra>",
+            row=1,
+            col=column,
+        )
+    style_plotly(fig, title, subtitle.replace("\n", "<br>"), SOURCE_AESO, "", "")
+    fig.update_yaxes(autorange="reversed", dtick=3)
+    fig.update_layout(margin={"t": 150}, height=640)
+    save_html(fig, name)
+
+
 def main() -> None:
     lt2 = pd.read_csv(PROCESSED_DIR / "ieso_lt2_projects.csv")
     earlier = pd.read_csv(PROCESSED_DIR / "ieso_lt1_elt1_projects.csv")
@@ -639,6 +934,13 @@ def main() -> None:
     chart_aeso_monthly_price(monthly, annual)
     chart_aeso_price_extremes(annual)
     chart_aeso_hour_of_day(hourly, annual)
+
+    findings = (PROCESSED_DIR / "analysis" / "key_findings.json").read_text(encoding="utf-8")
+    facts = json.loads(findings)["facts"]
+    chart_battery_spread(facts)
+    chart_same_demand(facts)
+    chart_midday_discount(facts)
+    chart_month_hour(facts)
 
     for path in sorted(PNG_DIR.glob("*.png")) + sorted(HTML_DIR.glob("*.html")):
         print(f"Saved {path.relative_to(PROJECT_ROOT)} ({path.stat().st_size / 1024:,.0f} KB)")

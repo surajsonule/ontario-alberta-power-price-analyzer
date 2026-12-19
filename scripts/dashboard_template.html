@@ -4,30 +4,43 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Canadian Renewables Market Tracker</title>
-<meta name="description" content="Ontario IESO procurement results and Alberta AESO pool prices: key findings and interactive charts.">
+<meta name="description" content="Ontario contracts or Alberta's open market? What IESO procurement results and AESO pool prices mean for wind, solar and battery developers.">
 __PLOTLY_JS__
 <style>
-  :root { --ink: #191919; --ink-2: #666666; --line: #e7e7e7; --panel: #f7f8fa; --accent: #1b64be; }
+  :root { --ink: #191919; --ink-2: #595959; --line: #e1e1e1; --panel: #f7f8fa; --accent: #1b64be; }
   * { box-sizing: border-box; }
   body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink);
          background: #ffffff; line-height: 1.5; }
-  main { max-width: 1100px; margin: 0 auto; padding: 24px 20px 48px; }
-  h1 { font-size: 1.9rem; margin: 0 0 4px; }
-  h2 { font-size: 1.35rem; margin: 40px 0 8px; padding-top: 16px; border-top: 1px solid var(--line); }
-  h3 { font-size: 1.05rem; margin: 24px 0 2px; }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px 20px 48px; }
+  h1 { font-size: 1.15rem; font-weight: 600; color: var(--ink-2); margin: 0 0 10px; }
+  h2 { font-size: 1.4rem; margin: 32px 0 6px; padding-top: 18px; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.05rem; line-height: 1.35; margin: 22px 0 2px; }
   a { color: var(--accent); }
-  .lead { color: var(--ink-2); margin: 0 0 8px; font-size: 1.05rem; }
-  .as-of { display: inline-block; background: var(--panel); border: 1px solid var(--line);
-           border-radius: 6px; padding: 4px 10px; font-size: 0.92rem; margin: 4px 0 8px; }
-  .links { font-size: 0.95rem; }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;
-           margin: 16px 0; }
+  a:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible {
+    outline: 3px solid var(--accent); outline-offset: 2px; }
+  .question { font-size: clamp(1.5rem, 3.4vw, 2.1rem); font-weight: 700; line-height: 1.2; margin: 0 0 10px;
+              max-width: 24em; text-wrap: balance; }
+  .answer { font-size: 1.12rem; max-width: 48em; margin: 0 0 12px; }
+  .as-of, .links { font-size: 0.92rem; color: var(--ink-2); margin: 2px 0; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 12px;
+           margin: 18px 0 8px; }
   .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
-  .tile .value { font-size: 1.6rem; font-weight: 650; }
+  .tile .value { font-size: 1.55rem; font-weight: 650; }
   .tile .label { color: var(--ink-2); font-size: 0.92rem; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); gap: 14px;
+           margin: 14px 0; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px 12px; }
+  .card h3 { margin: 0 0 8px; }
+  .card p { margin: 0 0 8px; font-size: 0.95rem; }
+  .card .tag { color: var(--accent); font-size: 0.85rem; font-weight: 600; margin: 0 0 4px; }
+  .card .so-what { background: var(--panel); border-radius: 6px; padding: 8px 10px; }
+  .card details { color: var(--ink-2); font-size: 0.88rem; }
+  .card summary { cursor: pointer; }
+  .card details p { font-size: 0.88rem; margin: 4px 0 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(470px, 100%), 1fr)); gap: 6px 36px; }
+  .grid > div { min-width: 0; }
   .filters { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; background: var(--panel);
-             border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin: 12px 0 4px;
-             position: sticky; top: 0; z-index: 10; }
+             border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin: 12px 0 4px; }
   .filters fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px;
                       align-items: center; }
   .filters legend, .filters label.title { font-weight: 600; margin-right: 4px; float: left; }
@@ -36,6 +49,8 @@ __PLOTLY_JS__
   .sub { color: var(--ink-2); font-size: 0.92rem; margin: 0 0 4px; }
   .note { color: var(--ink-2); font-size: 0.85rem; margin: 2px 0 0; }
   .chart { width: 100%; }
+  .key { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.88rem; margin: 4px 0; }
+  .method { max-width: 60em; }
   footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--ink-2);
            font-size: 0.85rem; }
   footer p { margin: 6px 0; }
@@ -45,51 +60,115 @@ __PLOTLY_JS__
 <main>
 <header>
   <h1>Canadian Renewables Market Tracker</h1>
-  <p class="lead">Ontario electricity procurement results (IESO) and Alberta wholesale electricity prices (AESO), from public data.</p>
+  <p class="question">Where is a new wind or solar project better paid: on an Ontario contract or in Alberta's open market?</p>
+  <p class="answer">__ANSWER__</p>
   <p class="as-of">__AS_OF__</p>
   <p class="links"><a href="__REPO_URL__">Method, data and source code on GitHub</a> · <a href="__FRENCH_URL__" lang="fr">Version française (README)</a></p>
 </header>
 
-<section aria-labelledby="findings">
-  <h2 id="findings">Key findings</h2>
-  <div class="tiles">__TILES__</div>
-  <ul>__FINDINGS__</ul>
+<div class="tiles">__TILES__</div>
+
+<section aria-labelledby="crossover-title">
+  <h3 id="crossover-title">__TITLE_CROSSOVER__</h3>
+  <p class="sub">Alberta monthly average pool price against the weighted average price of Ontario's LT2 energy contracts, $/MWh.</p>
+  <div id="chart-crossover" class="chart"></div>
 </section>
 
-<section aria-labelledby="ontario">
-  <h2 id="ontario">Ontario: IESO procurement results</h2>
-  <p class="sub">Projects selected in four long-term procurements. Energy contracts are priced in $/MWh and capacity contracts in $/MW-business day; the two units are never mixed.</p>
-  <div class="filters" role="group" aria-label="Ontario filters">
-    <label class="title" for="procurement">Procurement</label>
-    <select id="procurement">__PROCUREMENT_OPTIONS__</select>
-    <fieldset><legend>Technology</legend>__TECH_BOXES__</fieldset>
-  </div>
-  <h3>Contract capacity by technology</h3>
-  <div id="chart-capacity" class="chart"></div>
-  <h3>Contract price by project</h3>
-  <p class="sub" id="sub-prices"></p>
-  <div id="chart-prices" class="chart"></div>
-  <p class="note" id="note-prices"></p>
-  <h3>Battery storage capacity price in each procurement</h3>
-  <p class="sub">Weighted by contract capacity (MW), as IESO does. Not affected by the filters.</p>
-  <div id="chart-storage" class="chart"></div>
-  <p class="note">Source: IESO LT2, LT1 and E-LT1 RFP results (ieso.ca). Each procurement has its own contract terms, so compare with care.</p>
+<section aria-labelledby="findings">
+  <h2 id="findings">Key findings</h2>
+  <p class="sub">Each finding gives the evidence, what it means for a developer or investor, and its limits.</p>
+  <div class="cards">__CARDS__</div>
 </section>
 
 <section aria-labelledby="alberta">
-  <h2 id="alberta">Alberta: AESO pool price</h2>
-  <p class="sub">Hourly wholesale prices, Alberta local time. The price floor is $0/MWh and the cap $1,000/MWh.</p>
-  <div class="filters" role="group" aria-label="Alberta filters">
-    <fieldset><legend>Years</legend>__YEAR_BOXES__</fieldset>
+  <h2 id="alberta">Alberta: an open market where timing now decides the revenue</h2>
+  <p class="sub">Hourly AESO pool prices, Alberta local time. The price floor is $0/MWh and the cap $1,000/MWh.</p>
+  <div class="grid">
+    <div>
+      <h3>__TITLE_SPREAD__</h3>
+      <p class="sub">Average of each day's four dearest hours minus its four cheapest, $ per MW per day, January to November. A ceiling: one cycle a day, perfect foresight, no losses.</p>
+      <div id="chart-spread" class="chart"></div>
+    </div>
+    <div>
+      <h3>__TITLE_DEMAND__</h3>
+      <p class="sub">Average price of the hours in each 250 MW step of demand, $/MWh, January to November of both years.</p>
+      <div id="chart-demand" class="chart"></div>
+    </div>
   </div>
-  <h3>Monthly average pool price</h3>
+  <div class="filters" role="group" aria-label="Alberta filters">
+    <fieldset><legend>Years shown below</legend>__YEAR_BOXES__</fieldset>
+  </div>
+  <div class="grid">
+    <div>
+      <h3>__TITLE_SUMMER__</h3>
+      <p class="sub">Price by hour divided by the average price, April to September. 1.0 = the average hour. Shaded: midday, a stand-in for solar output.</p>
+      <div id="chart-summer" class="chart"></div>
+    </div>
+    <div>
+      <h3>__TITLE_HOURS__</h3>
+      <p class="sub">Average price by hour of day (hour beginning), $/MWh, all months.</p>
+      <div id="chart-hours" class="chart"></div>
+    </div>
+    <div>
+      <h3>__TITLE_EXTREMES__</h3>
+      <div id="chart-extremes" class="chart"></div>
+    </div>
+    <div>
+      <h3>__TITLE_DURATION__</h3>
+      <p class="sub">Price duration curve: the price exceeded during a given share of the hours, $/MWh.</p>
+      <div id="chart-duration" class="chart"></div>
+    </div>
+  </div>
+  <h3>__TITLE_HEAT__</h3>
+  <p class="sub">Average price by month and hour of day, for the first and last year selected.</p>
+  <div class="key" id="heat-key"></div>
+  <div class="grid">
+    <div id="chart-heat-first" class="chart"></div>
+    <div id="chart-heat-last" class="chart"></div>
+  </div>
+  <h3>__TITLE_MONTHLY__</h3>
   <div id="chart-monthly" class="chart"></div>
-  <h3>Hours at $0 and above $500 per year</h3>
-  <div id="chart-extremes" class="chart"></div>
-  <h3>Average price by hour of day</h3>
-  <p class="sub">Hour beginning, Alberta time. Prices peak in the evening.</p>
-  <div id="chart-hours" class="chart"></div>
   <p class="note">Source: AESO ETS Historical Pool Price report (aeso.ca).</p>
+</section>
+
+<section aria-labelledby="ontario">
+  <h2 id="ontario">Ontario: fixed prices, and a race to win them</h2>
+  <p class="sub">Projects selected in four long-term IESO procurements. Energy contracts are priced in $/MWh and capacity contracts in $/MW-business day; the two units are never mixed.</p>
+  <div class="grid">
+    <div>
+      <h3>__TITLE_STORAGE__</h3>
+      <p class="sub">Average capacity price of battery storage, $/MW-business day, weighted by contract MW as IESO does.</p>
+      <div id="chart-storage" class="chart"></div>
+    </div>
+    <div>
+      <h3>__TITLE_PARTNERSHIP__</h3>
+      <p class="sub">Share of contract MW held by projects with at least 50% Indigenous participation.</p>
+      <div id="chart-partnership" class="chart"></div>
+    </div>
+  </div>
+  <div class="filters" role="group" aria-label="Ontario filters">
+    <label class="title" for="procurement">Procurement shown below</label>
+    <select id="procurement">__PROCUREMENT_OPTIONS__</select>
+    <fieldset><legend>Technology</legend>__TECH_BOXES__</fieldset>
+  </div>
+  <h3>__TITLE_PRICES__</h3>
+  <p class="sub" id="sub-prices"></p>
+  <div id="chart-prices" class="chart"></div>
+  <p class="note" id="note-prices"></p>
+  <h3>__TITLE_CAPACITY__</h3>
+  <p class="sub">Contract capacity by technology, for the procurement chosen above.</p>
+  <div id="chart-capacity" class="chart"></div>
+  <p class="note">Source: IESO LT2, LT1 and E-LT1 RFP results (ieso.ca). Each procurement has its own contract terms, so compare with care.</p>
+</section>
+
+<section aria-labelledby="method" class="method">
+  <h2 id="method">Method and limits</h2>
+  <ul>
+    <li><strong>Sources:</strong> six IESO results documents (47 projects) and 34,319 hourly AESO prices. Our averages reproduce the figures IESO and AESO publish, to the cent.</li>
+    <li><strong>Fair comparisons:</strong> 2026 data ends in November, so changes between years use January to November of each year.</li>
+    <li><strong>Not in the data:</strong> generation by fuel, build costs and losing bids. So there is no true solar or wind capture price here, no project return, and no win rate.</li>
+    <li><strong>Not a forecast:</strong> the page describes published results and past prices.</li>
+  </ul>
 </section>
 
 <footer>
@@ -105,7 +184,9 @@ __PLOTLY_JS__
 "use strict";
 const D = JSON.parse(document.getElementById("dashboard-data").textContent);
 const C = D.colours;
-const FONT = { family: 'system-ui, -apple-system, "Segoe UI", sans-serif', color: "#191919", size: 13 };
+const INK = "#191919", INK_2 = "#595959";
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const FONT = { family: 'system-ui, -apple-system, "Segoe UI", sans-serif', color: INK, size: 13 };
 const CONFIG = { displaylogo: false, responsive: true,
                  modeBarButtonsToRemove: ["lasso2d", "select2d", "autoScale2d"] };
 
@@ -113,20 +194,193 @@ function num(value, decimals) {
   return value.toLocaleString("en-CA", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 }
 function axis(title, extra) {
-  return Object.assign({ title: { text: title, font: { color: "#666666" } }, gridcolor: "#e7e7e7",
-                         linecolor: "#c2c2c2", zeroline: false, tickfont: { color: "#666666" } }, extra || {});
+  return Object.assign({ title: { text: title, font: { color: INK_2 } }, gridcolor: "#e7e7e7",
+                         linecolor: "#c2c2c2", zeroline: false, tickfont: { color: INK_2 } }, extra || {});
+}
+function priceAxis(title, extra) {
+  return axis(title, Object.assign({ tickprefix: "$", tickformat: ",.0f", rangemode: "tozero" }, extra || {}));
 }
 function layout(extra) {
   return Object.assign({ font: FONT, paper_bgcolor: "#ffffff", plot_bgcolor: "#ffffff",
-                         margin: { t: 10, r: 30, b: 50, l: 70 }, hoverlabel: { font: { family: FONT.family } },
-                         legend: { orientation: "h", y: -0.18 } }, extra);
+                         margin: { t: 34, r: 20, b: 50, l: 64 }, hoverlabel: { font: { family: FONT.family } },
+                         legend: { orientation: "h", x: 0, y: 1.01, yanchor: "bottom" } }, extra);
+}
+function dashedLine(y, label, position) {
+  return { shapes: [{ type: "line", xref: "paper", x0: 0, x1: 1, y0: y, y1: y,
+                      line: { color: INK, width: 1.5, dash: "dash" } }],
+           annotations: [Object.assign({ xref: "paper", x: 1, xanchor: "right", y: y, yanchor: "bottom",
+                                         showarrow: false, text: label, font: { size: 12 } }, position || {})] };
 }
 function message(div, text) {
   Plotly.react(div, [], layout({ height: 200, xaxis: { visible: false }, yaxis: { visible: false },
-    annotations: [{ text: text, showarrow: false, font: { size: 14, color: "#666666" } }] }), CONFIG);
+    annotations: [{ text: text, showarrow: false, font: { size: 14, color: INK_2 } }] }), CONFIG);
 }
 
-// ---- Ontario --------------------------------------------------------------
+// ---- Ontario and Alberta together -----------------------------------------
+function drawCrossover() {
+  const line = dashedLine(D.contract.energy, "Ontario LT2 energy contracts: $" + num(D.contract.energy, 2));
+  Plotly.react("chart-crossover", [{
+    type: "scatter", mode: "lines", name: "Alberta monthly average", x: D.monthly.map(r => r.month),
+    y: D.monthly.map(r => r.price), line: { color: "#257de0", width: 2.5 },
+    hovertemplate: "%{x|%B %Y}: $%{y:,.2f}/MWh<extra>Alberta</extra>"
+  }], layout(Object.assign(line, { height: 340, showlegend: false, hovermode: "x",
+    xaxis: axis("", { title: null, type: "date", dtick: "M6", tickformat: "%b %Y" }),
+    yaxis: priceAxis("$/MWh") })), CONFIG);
+}
+
+// ---- Alberta: full-data charts ----------------------------------------------
+function drawSpread() {
+  const line = dashedLine(D.contract.storage_per_day,
+    "– – Ontario LT2 storage contract:<br>at most $" + num(D.contract.storage_per_day, 0) + " per calendar day",
+    { yref: "paper", y: 1, yanchor: "top", align: "right" });
+  Plotly.react("chart-spread", [{
+    type: "bar", x: D.spread.map(r => String(r.year)), y: D.spread.map(r => r.spread),
+    marker: { color: "#257de0" }, text: D.spread.map(r => "$" + num(r.spread, 0)), textposition: "inside",
+    insidetextanchor: "end", textfont: { color: "#ffffff", size: 14 }, customdata: D.spread.map(r => r.top),
+    hovertemplate: "%{x}: $%{y:,.0f} per MW per day<br>Best 10% of days: %{customdata:.0%} of the total<extra></extra>"
+  }], layout(Object.assign(line, { height: 340, showlegend: false, bargap: 0.45,
+    xaxis: axis("", { title: null, type: "category" }), yaxis: priceAxis("$/MW-day") })), CONFIG);
+}
+
+function drawDemand() {
+  const S = D.same_demand;
+  const middle = S.from.map((from, i) => (from + S.to[i]) / 2);
+  const traces = Object.keys(S.price).map(y => ({
+    type: "scatter", mode: "lines+markers", name: y, x: middle, y: S.price[y],
+    line: { color: C.year[y], width: 2 }, marker: { size: 8 },
+    customdata: S.from.map((from, i) => [num(from, 0), num(S.to[i], 0), num(S.hours[y][i], 0)]),
+    hovertemplate: "%{customdata[0]} to %{customdata[1]} MW: $%{y:,.2f}/MWh<br>%{customdata[2]} hours<extra>" + y + "</extra>" }));
+  Plotly.react("chart-demand", traces, layout({ height: 340,
+    xaxis: axis("Alberta demand (MW)", { tickformat: ",.0f" }), yaxis: priceAxis("$/MWh") }), CONFIG);
+}
+
+// ---- Alberta: charts with the year filter -------------------------------------
+const yearBoxes = Array.from(document.querySelectorAll("input[name=year]"));
+function selectedYears() { return yearBoxes.filter(b => b.checked).map(b => Number(b.value)); }
+function hourAxis() { return axis("Hour beginning (Alberta time)", { dtick: 3, range: [-0.5, 23.5] }); }
+
+function drawSummer(years) {
+  const traces = years.map(y => {
+    const rows = D.summer_hours.filter(r => r.year === y);
+    return { type: "scatter", mode: "lines", name: String(y), x: rows.map(r => r.hour), y: rows.map(r => r.ratio),
+             line: { color: C.year[y], width: 2 }, hovertemplate: "%{y:.2f} times the average<extra>" + y + "</extra>" };
+  });
+  Plotly.react("chart-summer", traces, layout({ height: 340, hovermode: "x unified", xaxis: hourAxis(),
+    yaxis: axis("Price ÷ average", { rangemode: "tozero", tickformat: ".1f" }),
+    shapes: [{ type: "rect", yref: "paper", y0: 0, y1: 1, x0: D.midday[0] - 0.5, x1: D.midday[1] + 0.5,
+               fillcolor: "#f0f0f0", line: { width: 0 }, layer: "below" },
+             { type: "line", xref: "paper", x0: 0, x1: 1, y0: 1, y1: 1, line: { color: INK_2, width: 1 } }] }),
+  CONFIG);
+}
+
+function drawHours(years) {
+  const traces = years.map(y => {
+    const rows = D.hour_of_day.filter(r => r.year === y);
+    return { type: "scatter", mode: "lines", name: D.year_labels[y],
+             x: rows.map(r => r.hour), y: rows.map(r => r.price), line: { color: C.year[y], width: 2 },
+             hovertemplate: "$%{y:,.2f}/MWh<extra>" + D.year_labels[y] + "</extra>" };
+  });
+  Plotly.react("chart-hours", traces, layout({ height: 340, hovermode: "x unified", xaxis: hourAxis(),
+    yaxis: priceAxis("$/MWh") }), CONFIG);
+}
+
+function drawExtremes(years) {
+  const rows = D.extremes.filter(r => years.includes(r.year));
+  const labels = rows.map(r => D.year_labels[r.year]);
+  const series = [["at_0", "Hours at $0"], ["above_500", "Hours above $500"]];
+  Plotly.react("chart-extremes", series.map(([key, name]) => ({
+    type: "bar", name: name, x: labels, y: rows.map(r => r[key]), marker: { color: C.series[key] },
+    text: rows.map(r => num(r[key], 0)), textposition: "outside", cliponaxis: false,
+    hovertemplate: "%{x}: %{y:,} hours<extra>" + name + "</extra>" })),
+  layout({ height: 340, barmode: "group", bargap: 0.3,
+           xaxis: axis("", { title: null, type: "category" }),
+           yaxis: axis("Hours per year", { tickformat: ",.0f", rangemode: "tozero" }) }), CONFIG);
+}
+
+function drawDuration(years) {
+  const traces = years.map(y => ({ type: "scatter", mode: "lines", name: D.year_labels[y], x: D.duration.pct,
+    y: D.duration.price[y], line: { color: C.year[y], width: 2 },
+    hovertemplate: "$%{y:,.0f}/MWh or more<extra>" + D.year_labels[y] + "</extra>" }));
+  Plotly.react("chart-duration", traces, layout({ height: 340, hovermode: "x unified",
+    xaxis: axis("Share of hours", { ticksuffix: "%", range: [0, 100] }), yaxis: priceAxis("$/MWh") }), CONFIG);
+}
+
+// Heatmap: price classes in one blue, light (cheap) to dark (dear)
+const HEAT = { limits: [25, 50, 100, 200, 400], colours: ["#cce3fd", "#9dc8f7", "#6aabf1", "#257de0", "#1b64be", "#0e3d7e"],
+               labels: ["under $25", "$25 to $50", "$50 to $100", "$100 to $200", "$200 to $400", "over $400"] };
+document.getElementById("heat-key").innerHTML = HEAT.labels.map((label, i) =>
+  '<span><span class="swatch" style="background:' + HEAT.colours[i] + '"></span>' + label + "/MWh</span>").join("");
+function drawHeat(div, year) {
+  const prices = D.month_hour[year];
+  const classes = prices.map(row => row.map(p => p === null ? null : HEAT.limits.filter(l => p > l).length));
+  const scale = HEAT.colours.flatMap((c, i) => [[i / 6, c], [(i + 1) / 6, c]]);
+  Plotly.react(div, [{ type: "heatmap", z: classes, x: MONTHS, y: prices.map((_, h) => h), customdata: prices,
+    colorscale: scale, zmin: -0.5, zmax: 5.5, showscale: false, xgap: 1, ygap: 1, hoverongaps: false,
+    hovertemplate: "%{x} " + year + ", %{y}:00: $%{customdata:,.1f}/MWh<extra></extra>" }],
+  layout({ height: 400, title: { text: D.year_labels[year], font: { size: 14 }, x: 0.02 }, margin: { t: 36, r: 10, b: 30, l: 64 },
+           xaxis: axis("", { title: null, type: "category" }),
+           yaxis: axis("Hour beginning", { autorange: "reversed", dtick: 3 }) }), CONFIG);
+}
+
+function drawMonthly(years) {
+  const traces = years.map(y => {
+    const rows = D.monthly.filter(r => r.year === y);
+    return { type: "scatter", mode: "lines+markers", name: D.year_labels[y],
+             x: rows.map(r => MONTHS[Number(r.month.slice(5, 7)) - 1]), y: rows.map(r => r.price),
+             line: { color: C.year[y], width: 2 }, marker: { size: 8 },
+             hovertemplate: "$%{y:,.2f}/MWh<extra>" + y + "</extra>" };
+  });
+  Plotly.react("chart-monthly", traces, layout({ height: 340, hovermode: "x unified",
+    xaxis: axis("", { title: null, type: "category", categoryorder: "array", categoryarray: MONTHS }),
+    yaxis: priceAxis("Average pool price ($/MWh)") }), CONFIG);
+}
+
+function drawAlberta() {
+  const years = selectedYears();
+  if (!years.length) {
+    ["chart-summer", "chart-hours", "chart-extremes", "chart-duration", "chart-heat-first", "chart-heat-last",
+     "chart-monthly"].forEach(d => message(d, "Select at least one year."));
+    return;
+  }
+  drawSummer(years); drawHours(years); drawExtremes(years); drawDuration(years); drawMonthly(years);
+  drawHeat("chart-heat-first", years[0]);
+  const last = document.getElementById("chart-heat-last");
+  last.style.display = years.length > 1 ? "" : "none";
+  if (years.length > 1) { drawHeat("chart-heat-last", years[years.length - 1]); }
+}
+yearBoxes.forEach(b => b.addEventListener("change", drawAlberta));
+
+// ---- Ontario: full-data charts ----------------------------------------------
+function drawStorage() {
+  const rows = D.storage;
+  const names = rows.map(r => D.procurement_names[r.procurement].replace(" (", "<br>("));
+  const large = rows.map(r => D.storage_large[r.procurement]);
+  Plotly.react("chart-storage", [
+    { type: "bar", name: "All storage projects", x: names, y: rows.map(r => r.price),
+      marker: { color: C.technology["Battery Storage"] }, text: rows.map(r => "$" + num(r.price, 0)),
+      textposition: "outside", cliponaxis: false, customdata: rows.map(r => [num(r.mw, 1), r.projects]),
+      hovertemplate: "$%{y:,.2f}/MW-business day<br>%{customdata[0]} MW, %{customdata[1]} projects<extra></extra>" },
+    { type: "bar", name: "100 MW or more only", x: names, y: large,
+      marker: { color: "#b3eadf", line: { color: C.technology["Battery Storage"], width: 1.5 } },
+      text: large.map(p => "$" + num(p, 0)), textposition: "outside", cliponaxis: false,
+      hovertemplate: "$%{y:,.2f}/MW-business day<extra>100 MW or more</extra>" }],
+  layout({ height: 340, barmode: "group", bargap: 0.35, xaxis: axis("", { title: null }),
+           yaxis: priceAxis("$/MW-business day") }), CONFIG);
+}
+
+function drawPartnership() {
+  const rows = D.partnership;
+  Plotly.react("chart-partnership", [{
+    type: "bar", x: rows.map(r => D.procurement_names[r.procurement].replace(" (", "<br>(")), y: rows.map(r => r.share),
+    marker: { color: "#257de0" }, text: rows.map(r => num(100 * r.share, 0) + "%"), textposition: "outside",
+    cliponaxis: false, customdata: rows.map(r => [r.projects, r.of]),
+    hovertemplate: "%{y:.0%} of contract MW<br>%{customdata[0]} of %{customdata[1]} projects<extra></extra>" }],
+  layout({ height: 340, showlegend: false, bargap: 0.45, margin: { t: 40, r: 20, b: 50, l: 64 },
+           xaxis: axis("", { title: null }),
+           yaxis: axis("Share of contract MW", { tickformat: ".0%", range: [0, 1.08] }) }), CONFIG);
+}
+
+// ---- Ontario: charts with the filters ------------------------------------------
 const procurementSelect = document.getElementById("procurement");
 const techBoxes = Array.from(document.querySelectorAll("input[name=technology]"));
 
@@ -170,7 +424,8 @@ function drawPrices() {
   const priced = rows.filter(r => r.price !== null).sort((a, b) => a.price - b.price);
   const unit = D.projects.find(r => r.procurement === procurement).unit;
   const weightName = unit === "$/MWh" ? "expected annual production (MWh)" : "contract capacity (MW)";
-  sub.textContent = "Price in " + unit + ". The dashed line is the average weighted by " + weightName + ".";
+  sub.textContent = D.procurement_names[procurement] + ": price in " + unit +
+                    ". The dashed line is the average weighted by " + weightName + ".";
   const unpriced = rows.filter(r => r.price === null).map(r => r.project);
   if (unpriced.length) { note.textContent = "Not shown, no published price: " + unpriced.join(", ") + "."; }
   if (!priced.length) { message("chart-prices", "No priced projects match these filters."); return; }
@@ -185,91 +440,22 @@ function drawPrices() {
                             "<br>%{customdata[0]} MW, %{customdata[1]} zone<extra>" + t + "</extra>" };
   });
   Plotly.react("chart-prices", traces, layout({
-    height: 110 + 26 * priced.length, barmode: "overlay", bargap: 0.3,
-    margin: { t: 30, r: 30, b: 50, l: 230 },
+    height: 136 + 26 * priced.length, barmode: "overlay", bargap: 0.3,
+    margin: { t: 58, r: 30, b: 50, l: 230 }, legend: { orientation: "h", x: 0, y: 1.06, yanchor: "bottom" },
     xaxis: axis("Contract price (" + unit + ")", { tickprefix: "$", tickformat: ",.0f" }),
     yaxis: axis("", { categoryorder: "array", categoryarray: priced.map(r => r.project),
                       gridcolor: "rgba(0,0,0,0)", title: null, automargin: true }),
     shapes: [{ type: "line", x0: average, x1: average, yref: "paper", y0: 0, y1: 1,
-               line: { color: "#191919", width: 1.5, dash: "dash" } }],
+               line: { color: INK, width: 1.5, dash: "dash" } }],
     annotations: [{ x: average, y: 1, yref: "paper", yanchor: "bottom", showarrow: false,
                     text: "Weighted average $" + num(average, 2), font: { size: 12 } }] }), CONFIG);
-}
-
-function drawStorage() {
-  const rows = D.storage;
-  Plotly.react("chart-storage", [{
-    type: "bar", x: rows.map(r => D.procurement_names[r.procurement]), y: rows.map(r => r.price),
-    marker: { color: C.technology["Battery Storage"] },
-    text: rows.map(r => "$" + num(r.price, 2)), textposition: "outside", cliponaxis: false,
-    customdata: rows.map(r => [num(r.mw, 1), r.projects]),
-    hovertemplate: "%{x}<br>$%{y:,.2f}/MW-business day<br>%{customdata[0]} MW, %{customdata[1]} projects<extra></extra>"
-  }], layout({ height: 340, showlegend: false, bargap: 0.45,
-               xaxis: axis("", { title: null }),
-               yaxis: axis("$/MW-business day", { tickprefix: "$", tickformat: ",.0f", rangemode: "tozero" }) }),
-  CONFIG);
 }
 
 function drawOntario() { drawCapacity(); drawPrices(); }
 procurementSelect.addEventListener("change", drawOntario);
 techBoxes.forEach(b => b.addEventListener("change", drawOntario));
 
-// ---- Alberta --------------------------------------------------------------
-const yearBoxes = Array.from(document.querySelectorAll("input[name=year]"));
-function selectedYears() { return yearBoxes.filter(b => b.checked).map(b => Number(b.value)); }
-
-function drawMonthly(years) {
-  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const traces = years.map(y => {
-    const rows = D.monthly.filter(r => r.year === y);
-    return { type: "scatter", mode: "lines+markers", name: D.year_labels[y],
-             x: rows.map(r => MONTHS[Number(r.month.slice(5, 7)) - 1]), y: rows.map(r => r.price),
-             line: { color: C.year[y], width: 2 }, marker: { size: 8 },
-             hovertemplate: "%{x} " + y + ": $%{y:,.2f}/MWh<extra></extra>" };
-  });
-  Plotly.react("chart-monthly", traces, layout({ height: 360, hovermode: "x unified",
-    xaxis: axis("", { title: null, type: "category", categoryorder: "array", categoryarray: MONTHS }),
-    yaxis: axis("Average pool price ($/MWh)", { tickprefix: "$", tickformat: ",.0f", rangemode: "tozero" }) }),
-  CONFIG);
-}
-
-function drawExtremes(years) {
-  const rows = D.extremes.filter(r => years.includes(r.year));
-  const labels = rows.map(r => D.year_labels[r.year]);
-  const series = [["at_0", "Hours at $0"], ["above_500", "Hours above $500"]];
-  Plotly.react("chart-extremes", series.map(([key, name]) => ({
-    type: "bar", name: name, x: labels, y: rows.map(r => r[key]), marker: { color: C.series[key] },
-    text: rows.map(r => num(r[key], 0)), textposition: "outside", cliponaxis: false,
-    hovertemplate: "%{x}: %{y:,} hours<extra>" + name + "</extra>" })),
-  layout({ height: 340, barmode: "group", bargap: 0.3,
-           xaxis: axis("", { title: null, type: "category" }),
-           yaxis: axis("Hours per year", { tickformat: ",.0f", rangemode: "tozero" }) }), CONFIG);
-}
-
-function drawHours(years) {
-  const traces = years.map(y => {
-    const rows = D.hour_of_day.filter(r => r.year === y);
-    return { type: "scatter", mode: "lines", name: D.year_labels[y],
-             x: rows.map(r => r.hour), y: rows.map(r => r.price), line: { color: C.year[y], width: 2 },
-             hovertemplate: "%{x}:00: $%{y:,.2f}/MWh<extra>" + D.year_labels[y] + "</extra>" };
-  });
-  Plotly.react("chart-hours", traces, layout({ height: 360, hovermode: "x unified",
-    xaxis: axis("Hour beginning (Alberta time)", { dtick: 2, range: [-0.5, 23.5] }),
-    yaxis: axis("Average pool price ($/MWh)", { tickprefix: "$", tickformat: ",.0f", rangemode: "tozero" }) }),
-  CONFIG);
-}
-
-function drawAlberta() {
-  const years = selectedYears();
-  if (!years.length) {
-    ["chart-monthly", "chart-extremes", "chart-hours"].forEach(d => message(d, "Select at least one year."));
-    return;
-  }
-  drawMonthly(years); drawExtremes(years); drawHours(years);
-}
-yearBoxes.forEach(b => b.addEventListener("change", drawAlberta));
-
-drawOntario(); drawStorage(); drawAlberta();
+drawCrossover(); drawSpread(); drawDemand(); drawAlberta(); drawStorage(); drawPartnership(); drawOntario();
 </script>
 </body>
 </html>

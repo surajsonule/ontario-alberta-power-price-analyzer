@@ -4,13 +4,14 @@ Run (from the project root, with the .venv active):
     python scripts/09_build_dashboard.py
 
 Input   data/processed/*.csv           (made by scripts 02 and 03)
+        data/processed/analysis/       (made by script 03b: findings and analysis tables)
 Template scripts/dashboard_template.html (layout, styles and JavaScript)
 Output  docs/index.html                 (published by GitHub Pages from the docs/ folder)
 
 How it works
 ------------
 The page carries its own data: small summary tables, written into the page as JSON
-(the 47 projects, 47 monthly averages, 96 hour-of-day averages and 4 yearly counts),
+(the 47 projects, monthly and hour-of-day averages, yearly counts and the analysis tables),
 instead of all 34,319 hourly prices, so it stays light and loads quickly. The charts
 are drawn in the visitor's browser by plotly.js, loaded from the plotly CDN. When a
 visitor changes a filter, a short JavaScript function picks the matching rows and
@@ -21,6 +22,7 @@ Every number in the text (findings, "Data as of" date) is calculated from the da
 
 import html
 import json
+import tomllib
 from pathlib import Path
 
 import pandas as pd
@@ -57,7 +59,9 @@ PROCUREMENT_NAMES = {
     "LT2e-1": "LT2e-1 (2026, energy)",
     "LT2c-1": "LT2c-1 (2026, capacity)",
 }
-EVENING_HOURS = (17, 20)  # hours beginning 17:00 to 20:00, as in the Power BI report
+# The analysis choices (evening hours, midday hours...), shared with script 03b
+CHOICES = tomllib.loads((PROJECT_ROOT / "config.toml").read_text(encoding="utf-8"))["analysis"]
+EVENING_HOURS = CHOICES["evening_hours"]  # 17 to 20: hours beginning 17:00 to 20:00
 
 
 # ---------------------------------------------------------------------------
@@ -82,9 +86,13 @@ def load_projects() -> pd.DataFrame:
     )
 
 
-def read_hourly() -> pd.DataFrame:
-    path = PROCESSED_DIR / "aeso_pool_price_hourly.csv"
-    return pd.read_csv(path, dtype={"hour_ending_label": str})
+def read_analysis(name: str) -> pd.DataFrame:
+    return pd.read_csv(PROCESSED_DIR / "analysis" / f"{name}.csv")
+
+
+def read_findings() -> dict:
+    path = PROCESSED_DIR / "analysis" / "key_findings.json"
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def weighted_price(rows: pd.DataFrame) -> float:
@@ -103,6 +111,73 @@ def year_labels(annual: pd.DataFrame) -> dict[int, str]:
             last = pd.Timestamp(row.last_hour).strftime("%b")
             labels[row.year] = f"{row.year} ({first}–{last})"
     return labels
+
+
+def build_analysis_data() -> dict:
+    """The tables of script 03b, in the shape the charts need."""
+    facts = read_findings()["facts"]
+    spread = read_analysis("aeso_battery_spread")
+    spread = spread[spread["months"] == "same months"]
+    demand = read_analysis("aeso_same_demand")
+    demand = demand[demand["compared"]]
+    summer = read_analysis("aeso_summer_hours")
+    month_hour = read_analysis("aeso_month_hour")
+    duration = read_analysis("aeso_duration_curve")
+    profile = read_analysis("ieso_round_profile")
+    sizes = read_analysis("ieso_price_by_size")
+    large = sizes[
+        (sizes["technology"] == "Battery Storage") & sizes["size"].str.startswith(">=")
+    ].set_index("procurement")["weighted_avg_price"]
+
+    heat = {}  # year -> 24 rows (hours) of 12 months; None where there is no data yet
+    for year, group in month_hour.groupby("year"):
+        grid = group.pivot_table(index="hour", columns="month", values="avg_price")
+        grid = grid.reindex(columns=range(1, 13)).round(1).astype(object)
+        heat[str(year)] = grid.where(grid.notna(), None).to_numpy().tolist()
+    years = [facts["first_year"], facts["last_year"]]
+    return {
+        "contract": {
+            "energy": round(facts["lt2e_avg_price"], 2),
+            "storage_per_day": round(facts["lt2c_per_calendar_day_max"]),
+        },
+        "spread": [
+            {
+                "year": int(r.year),
+                "spread": round(r.avg_spread_4h),
+                "top": r.top_10pct_days_share_4h,
+            }
+            for r in spread.itertuples()
+        ],
+        "same_demand": {
+            "from": demand["demand_from_mw"].tolist(),
+            "to": demand["demand_to_mw"].tolist(),
+            "price": {str(y): demand[f"avg_price_{y}"].round(2).tolist() for y in years},
+            "hours": {str(y): demand[f"hours_{y}"].tolist() for y in years},
+        },
+        "summer_hours": [
+            {"year": int(r.year), "hour": int(r.hour), "ratio": round(r.price_to_avg, 3)}
+            for r in summer.itertuples()
+        ],
+        "midday": CHOICES["midday_hours"],
+        "month_hour": heat,
+        "duration": {
+            "pct": duration.loc[duration["year"] == years[0], "pct_of_hours"].tolist(),
+            "price": {
+                str(year): group["price"].round(1).tolist()
+                for year, group in duration.groupby("year")
+            },
+        },
+        "storage_large": {name: round(price, 2) for name, price in large.items()},
+        "partnership": [
+            {
+                "procurement": r.procurement,
+                "share": round(r.partnered_share_of_mw, 4),
+                "projects": int(r.partnered_projects),
+                "of": int(r.projects),
+            }
+            for r in profile.itertuples()
+        ],
+    }
 
 
 def build_data() -> dict:
@@ -168,6 +243,7 @@ def build_data() -> dict:
             {"year": int(year), "hour": int(hour), "price": float(price)}
             for (year, hour), price in by_hour.items()
         ],
+        **build_analysis_data(),
     }
 
 
@@ -215,37 +291,75 @@ def build_text() -> dict:
     high_first, high_last = first["hours_above_500"], last["hours_above_500"]
     evening_first, evening_last = evening_ratio(first["year"]), evening_ratio(last["year"])
 
+    f = read_findings()["facts"]
+    priced = lt2e.dropna(subset=["price"])
+    below_since = f"{pd.Timestamp(f['below_lt2e_since'] + '-01'):%B %Y}"
+    # Month-and-hour averages of $100/MWh or more: how many at first, and which hours are left?
+    month_hour = read_analysis("aeso_month_hour")
+    is_dear = month_hour["avg_price"] >= 100
+    dear_first = is_dear[month_hour["year"] == first["year"]].mean()
+    dear_last = month_hour.loc[is_dear & (month_hour["year"] == last["year"]), "hour"]
     return {
         "as_of": (
             f"Data as of {long_date(last['last_hour'])} for Alberta prices and "
             f"{long_date(ieso_latest)} for the latest IESO results."
         ),
+        # Script 03b stops if this is no longer true (see its "crossover" claim)
+        "answer": (
+            f"On price per MWh, Alberta paid more in {first['year']} and Ontario pays more in "
+            f"{last['year']}. Alberta's average market price fell from "
+            f"${first['avg_price_cad_mwh']:,.2f} to ${last['avg_price_cad_mwh']:,.2f}, well below "
+            f"the ${f['lt2e_avg_price']:,.2f} average of Ontario's new energy contracts."
+        ),
         "tiles": [
-            (f"{lt2_mw:,.0f} MW", "selected in Ontario's LT2 Window 1 (2026)"),
-            (f"${weighted_price(lt2e):,.2f}/MWh", "average LT2 energy contract price"),
-            (
-                f"−{1 - storage_last / storage_first:.0%}",
-                "battery storage capacity price, LT2c-1 (2026) vs E-LT1 (2023)",
-            ),
             (
                 f"${first['avg_price_cad_mwh']:,.2f} → ${last['avg_price_cad_mwh']:,.2f}",
                 f"Alberta average pool price ($/MWh), {y_first} to {y_last}",
             ),
+            (f"${weighted_price(lt2e):,.2f}/MWh", "Ontario: average LT2 energy contract price"),
+            (
+                f"−{-f['spread_change']:.0%}",
+                f"Alberta: daily price spread a battery can trade, {y_first} to {last['year']} "
+                "(same months)",
+            ),
+            (
+                f"−{1 - storage_last / storage_first:.0%}",
+                "Ontario: battery storage capacity price, LT2c-1 (2026) vs E-LT1 (2023)",
+            ),
         ],
-        "findings": [
-            f"Solar is {solar_mw / lt2_mw:.0%} of the capacity selected in LT2 Window 1 "
-            f"({len(solar)} projects), and each solar project has at least "
-            f"{solar['indigenous_participation_pct'].min():.0f}% Indigenous participation.",
-            f"Battery storage capacity got cheaper in each procurement: "
-            f"${storage_first:,.2f} (E-LT1) to ${storage_last:,.2f}/MW-business day (LT2c-1).",
-            f"Alberta hours at a $0 price rose from {zero_first:,} in {y_first} to "
+        # Chart titles state the takeaway; every number comes from the data
+        "titles": {
+            "CROSSOVER": f"Alberta's monthly price has been below Ontario's contract price every "
+            f"month since {below_since}",
+            "CAPACITY": f"Solar is {solar_mw / lt2_mw:.0%} of the {lt2_mw:,.0f} MW selected in "
+            "LT2 Window 1",
+            "PRICES": f"One low bid pulls down the LT2 energy average: "
+            f"{int((priced['price'] > weighted_price(lt2e)).sum())} of {len(priced)} projects are "
+            "priced above it",
+            "STORAGE": f"Storage got {-f['storage_change']:.0%} cheaper, and "
+            f"{-f['storage_large_change']:.0%} cheaper for large projects alone",
+            "PARTNERSHIP": "Projects with at least 50% Indigenous participation went from "
+            f"{f['partnered_mw_elt1']:.0%} to {f['partnered_mw_lt2']:.0%} of awarded MW",
+            "MONTHLY": f"Average prices fell every year while average demand rose, from "
+            f"{first['avg_ail_demand_mw']:,.0f} MW in {y_first} to "
+            f"{last['avg_ail_demand_mw']:,.0f} MW in {y_last}",
+            "DEMAND": f"At equal demand, prices were {-f['same_demand_change']:.0%} lower in "
+            f"{last['year']} than in {first['year']}",
+            "SPREAD": f"The daily price spread a battery can trade fell {-f['spread_change']:.0%}",
+            "SUMMER": "Summer midday hours went from full price to a "
+            f"{1 - f['midday_to_avg_last']:.0%} discount",
+            "HOURS": f"Evening hours (beginning 17:00 to 20:00) were worth {evening_last:.1f} "
+            f"times the average hour in {y_last}, up from {evening_first:.1f} in {y_first}",
+            "EXTREMES": f"Hours at a $0 price rose from {zero_first:,} in {y_first} to "
             f"{zero_last:,} in {y_last}, while hours above $500 fell from "
-            f"{high_first:,} to {high_last:,}.",
-            f"Prices fell while average demand rose, from {first['avg_ail_demand_mw']:,.0f} MW "
-            f"in {y_first} to {last['avg_ail_demand_mw']:,.0f} MW in {y_last}.",
-            f"Evening hours (beginning 17:00 to 20:00) were worth {evening_last:.1f} times "
-            f"the average hour in {y_last}, up from {evening_first:.1f} in {y_first}.",
-        ],
+            f"{high_first:,} to {high_last:,}",
+            "DURATION": f"The dearest 1% of hours hold {f['top_1pct_share_last']:.0%} of the "
+            f"year's value, up from {f['top_1pct_share_first']:.0%}",
+            "HEAT": f"Average prices of $100 or more filled {dear_first:.0%} of the calendar in "
+            f"{first['year']}; in {last['year']} they appear only between {dear_last.min()}:00 and "
+            f"{dear_last.max() + 1}:00",
+        },
+        "findings": read_findings()["findings"],
     }
 
 
@@ -279,7 +393,13 @@ def build_page() -> str:
         f'<div class="label">{html.escape(label)}</div></div>'
         for v, label in text["tiles"]
     ]
-    findings = [f"<li>{html.escape(f)}</li>" for f in text["findings"]]
+    cards = [
+        f'<article class="card"><p class="tag">{html.escape(f["market"])}</p>'
+        f"<h3>{html.escape(f['insight'])}</h3><p>{html.escape(f['evidence'])}</p>"
+        f'<p class="so-what"><strong>So what?</strong> {html.escape(f["so_what"])}</p>'
+        f"<details><summary>Limits</summary><p>{html.escape(f['limit'])}</p></details></article>"
+        for f in text["findings"]
+    ]
     # "</" must not appear inside the JSON script block (it would end the block early)
     data_json = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     page = TEMPLATE_PATH.read_text(encoding="utf-8")
@@ -289,10 +409,12 @@ def build_page() -> str:
         "__REPO_URL__": REPO_URL,
         "__FRENCH_URL__": FRENCH_README_URL,
         "__TILES__": "".join(tiles),
-        "__FINDINGS__": "".join(findings),
+        "__ANSWER__": html.escape(text["answer"]),
+        "__CARDS__": "".join(cards),
         "__PROCUREMENT_OPTIONS__": "".join(options),
         "__TECH_BOXES__": "".join(tech_boxes),
         "__YEAR_BOXES__": "".join(year_boxes),
+        **{f"__TITLE_{name}__": html.escape(title) for name, title in text["titles"].items()},
         "__DATA__": data_json,
     }.items():
         page = page.replace(token, value)

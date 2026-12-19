@@ -23,6 +23,10 @@ CHARTS = [
     "04_aeso_monthly_price",
     "05_aeso_price_extremes",
     "06_aeso_hour_of_day",
+    "07_battery_spread",
+    "08_same_demand",
+    "09_midday_discount",
+    "10_month_hour_heatmap",
 ]
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"  # the first 8 bytes of every PNG file
 

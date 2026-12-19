@@ -134,6 +134,43 @@ def test_filter_options_exist_in_the_data(page, data):
     assert {str(y) for y in years} <= set(data["colours"]["year"])
 
 
+# --- The analysis (scripts/03b_analyze_market.py) on the page -------------------------------
+@pytest.fixture(scope="module")
+def saved() -> dict:
+    path = PROCESSED_DIR / "analysis" / "key_findings.json"
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def test_every_finding_is_on_the_page_with_its_limit(page, saved):
+    text = " ".join(visible_text(page).split())
+    for finding in saved["findings"]:
+        for part in ["insight", "evidence", "so_what", "limit"]:
+            assert finding[part] in text, (finding["id"], part)
+
+
+def test_findings_come_before_the_charts(page):
+    """The reader sees the answer, then the findings, then the detail, then the method."""
+    order = ['class="answer"', 'class="tiles"', 'id="findings"', 'id="alberta"', 'id="method"']
+    positions = [page.index(marker) for marker in order]
+    assert positions == sorted(positions)
+
+
+def test_analysis_charts_match_the_analysis_tables(data, saved):
+    facts = saved["facts"]
+    assert data["contract"]["energy"] == 88.84  # IESO's published LT2e-1 average
+    assert data["contract"]["storage_per_day"] == round(563.48 * 5 / 7)
+    spread = {row["year"]: row["spread"] for row in data["spread"]}
+    assert spread[2023] == round(facts["spread_first"])
+    assert spread[2026] == round(facts["spread_last"])
+    assert data["storage_large"]["LT2c-1"] == 563.48  # all three projects are large
+    shares = {row["procurement"]: row["share"] for row in data["partnership"]}
+    assert shares["LT2e-1"] == shares["LT2c-1"] == 1
+    # Heatmap: 24 hours x 12 months, with December 2026 empty (never filled in)
+    december_2026 = [row[11] for row in data["month_hour"]["2026"]]
+    assert len(december_2026) == 24 and set(december_2026) == {None}
+    assert all(None not in row for row in data["month_hour"]["2023"])
+
+
 # --- Text calculated from the data --------------------------------------------------------
 def test_data_as_of_date(page):
     annual = pd.read_csv(PROCESSED_DIR / "aeso_pool_price_annual.csv")
