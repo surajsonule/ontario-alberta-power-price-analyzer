@@ -11,7 +11,7 @@
       "type": "SharedResources"
     },
     "customTheme": {
-      "name": "CanadianRenewablesTheme.json",
+      "name": "OntarioAlbertaPowerPriceTheme.json",
       "reportVersionAtImport": {
         "visual": "2.13.0",
         "page": "2.1.0",
@@ -37,8 +37,8 @@
       "type": "RegisteredResources",
       "items": [
         {
-          "name": "CanadianRenewablesTheme.json",
-          "path": "CanadianRenewablesTheme.json",
+          "name": "OntarioAlbertaPowerPriceTheme.json",
+          "path": "OntarioAlbertaPowerPriceTheme.json",
           "type": "CustomTheme"
         }
       ]

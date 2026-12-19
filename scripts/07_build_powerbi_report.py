@@ -4,12 +4,12 @@ Run:  python scripts/07_build_powerbi_report.py   (after 06_prepare_powerbi.py)
 
 Output (open the .pbip file with Power BI Desktop, then click Home -> Refresh)
 ------
-  powerbi/Canada_Renewables_Tracker.pbip              the file you open
-  powerbi/Canada_Renewables_Tracker.SemanticModel/    the data model, in TMDL
+  powerbi/Ontario_Alberta_Power_Price_Analyzer.pbip              the file you open
+  powerbi/Ontario_Alberta_Power_Price_Analyzer.SemanticModel/    the data model, in TMDL
       definition/tables/*.tmdl                        tables, column types, measures (DAX)
       definition/relationships.tmdl                   the 3 star-schema relationships
       definition/expressions.tmdl                     where the CSV files are read from
-  powerbi/Canada_Renewables_Tracker.Report/           the 3 report pages, in PBIR (JSON)
+  powerbi/Ontario_Alberta_Power_Price_Analyzer.Report/           the 3 report pages, in PBIR (JSON)
       definition/pages/<page>/visuals/<visual>/visual.json
 
 What is PBIP? Power BI Desktop can save a report as a folder of text files instead of one
@@ -39,12 +39,12 @@ TABLES_DIR = POWERBI_DIR / "tables"
 ASSETS_DIR = POWERBI_DIR / "report_assets"
 THEME_PATH = POWERBI_DIR / "theme.json"
 
-PROJECT_NAME = "Canada_Renewables_Tracker"
+PROJECT_NAME = "Ontario_Alberta_Power_Price_Analyzer"
 GITHUB_DATA_URL = (
     "https://raw.githubusercontent.com/surajsonule/canada-renewables-tracker/main/powerbi/tables/"
 )
 BASE_THEME = "Fluent2-CY26SU11"  # Power BI Desktop's built-in theme, November 2026
-CUSTOM_THEME_FILE = "CanadianRenewablesTheme.json"
+CUSTOM_THEME_FILE = "OntarioAlbertaPowerPriceTheme.json"
 CULTURE = "en-CA"  # Canadian English: number and date formats, CSV parsing
 
 # Fixed namespace: the same object name always gets the same ID (reproducible files)

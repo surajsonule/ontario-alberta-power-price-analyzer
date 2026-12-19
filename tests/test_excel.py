@@ -1,4 +1,4 @@
-"""Tests for the Excel workbook outputs/excel/Canada_Renewables_Tracker.xlsx.
+"""Tests for the Excel workbook outputs/excel/Ontario_Alberta_Power_Price_Analyzer.xlsx.
 
 Run:  pytest            (after python scripts/04_build_excel.py)
 
@@ -31,7 +31,7 @@ from pycel import ExcelCompiler  # noqa: E402
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
-WORKBOOK_PATH = PROJECT_ROOT / "outputs" / "excel" / "Canada_Renewables_Tracker.xlsx"
+WORKBOOK_PATH = PROJECT_ROOT / "outputs" / "excel" / "Ontario_Alberta_Power_Price_Analyzer.xlsx"
 
 REQUIRED_SHEETS = [
     "Key_Findings",

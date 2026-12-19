@@ -1,10 +1,12 @@
-# Canadian Renewables Market Tracker
+# Ontario–Alberta Power Price Analyzer
+
+*Ontario contract prices for wind, solar and battery storage, and Alberta's hourly market prices*
 
 **Where is a new wind, solar or battery project better paid: on an Ontario contract or in Alberta's open market?**
 This project answers with public data: four IESO procurements (47 projects) and 34,319 hourly AESO prices, turned from raw files into tested findings with one command.
 The result is an interactive dashboard, an Excel workbook, a Power BI report and this brief, in English and French.
 
-**[Open the interactive dashboard](https://surajsonule.github.io/canada-renewables-tracker/)** (nothing to install) · [Excel workbook](outputs/excel/Canada_Renewables_Tracker.xlsx) · [Power BI report](#power-bi-report) · [How to run it](#8-how-to-run) · *[Version française](README_FR.md)*
+**[Open the interactive dashboard](https://surajsonule.github.io/canada-renewables-tracker/)** (nothing to install) · [Excel workbook](outputs/excel/Ontario_Alberta_Power_Price_Analyzer.xlsx) · [Power BI report](#power-bi-report) · [How to run it](#8-how-to-run) · *[Version française](README_FR.md)*
 
 Data as of December 2026: IESO results published April–July 2026; AESO hourly prices
 January 2023 to November 2026.
@@ -321,7 +323,7 @@ Desktop (November 2026) and every measure was checked against
 |---|---|---|
 | ![Ontario procurement page](powerbi/screenshots/page1.png) | ![Battery storage page](powerbi/screenshots/page2.png) | ![Alberta pool price page](powerbi/screenshots/page3.png) |
 
-To open it: [powerbi/Canada_Renewables_Tracker.pbip](powerbi/Canada_Renewables_Tracker.pbip)
+To open it: [powerbi/Ontario_Alberta_Power_Price_Analyzer.pbip](powerbi/Ontario_Alberta_Power_Price_Analyzer.pbip)
 → **Home → Refresh** (the data loads from this repository on GitHub). Details in
 [POWER_BI_GUIDE.md](powerbi/POWER_BI_GUIDE.md).
 
@@ -564,13 +566,13 @@ ORDER BY y.year;
 
 ## 6. Roadmap
 
-The tracker covers two markets from published files, refreshed by hand. The next steps
+The analyzer covers two markets from published files, refreshed by hand. The next steps
 make the data fresher, explain the price trends rather than only describe them, and widen
 the coverage to more provinces.
 
 **Fresher data**
 - **Monthly automatic refresh:** a scheduled GitHub Actions workflow downloads the latest
-  AESO prices, rebuilds every output and runs the tests. The tracker stays current, and a
+  AESO prices, rebuilds every output and runs the tests. The analyzer stays current, and a
   failed check stops a faulty update from being published.
 - **Live AESO data through its API:** reading prices from AESO's public API instead of the
   historical report removes the download step and allows updates more often than monthly.
@@ -599,9 +601,9 @@ the coverage to more provinces.
 | Clean datasets | [data/processed/](data/processed/) (`ieso_lt2_projects.csv`, `ieso_lt1_elt1_projects.csv`, `aeso_pool_price_*.csv`) | Excel, any CSV tool |
 | Data-quality reports | [DATA_QUALITY_IESO.md](data/processed/DATA_QUALITY_IESO.md), [DATA_QUALITY_AESO.md](data/processed/DATA_QUALITY_AESO.md) | Any Markdown viewer |
 | Analysis | [data/processed/analysis/](data/processed/analysis/): 13 tables and `key_findings.json` (text and numbers) | Excel, any CSV tool |
-| Excel workbook | [outputs/excel/Canada_Renewables_Tracker.xlsx](outputs/excel/Canada_Renewables_Tracker.xlsx): key findings, summary, project tables, pivot by technology, AESO monthly, sources | Excel |
+| Excel workbook | [outputs/excel/Ontario_Alberta_Power_Price_Analyzer.xlsx](outputs/excel/Ontario_Alberta_Power_Price_Analyzer.xlsx): key findings, summary, project tables, pivot by technology, AESO monthly, sources | Excel |
 | Charts | [outputs/charts/png/](outputs/charts/png/) (static), [outputs/charts/html/](outputs/charts/html/) (interactive) | Image viewer, browser |
-| Power BI | [Canada_Renewables_Tracker.pbip](powerbi/Canada_Renewables_Tracker.pbip): the 3-page report; [powerbi/tables/](powerbi/tables/): star-schema tables; [POWER_BI_GUIDE.md](powerbi/POWER_BI_GUIDE.md) (DAX measures); [EXPECTED_VALUES.md](powerbi/EXPECTED_VALUES.md); [screenshots](powerbi/screenshots/) | Power BI Desktop |
+| Power BI | [Ontario_Alberta_Power_Price_Analyzer.pbip](powerbi/Ontario_Alberta_Power_Price_Analyzer.pbip): the 3-page report; [powerbi/tables/](powerbi/tables/): star-schema tables; [POWER_BI_GUIDE.md](powerbi/POWER_BI_GUIDE.md) (DAX measures); [EXPECTED_VALUES.md](powerbi/EXPECTED_VALUES.md); [screenshots](powerbi/screenshots/) | Power BI Desktop |
 | SQL | [sql/](sql/): 5 analysis queries; [sql/results/](sql/results/): their results; `data/tracker.duckdb` (built locally) | DuckDB, any SQL tool |
 | Web dashboard | [docs/index.html](docs/index.html), published at [the dashboard link](https://surajsonule.github.io/canada-renewables-tracker/): key findings and filterable charts, data inside the page | Any browser |
 

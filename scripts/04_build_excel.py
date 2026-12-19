@@ -1,4 +1,4 @@
-"""Build the Excel workbook outputs/excel/Canada_Renewables_Tracker.xlsx.
+"""Build the Excel workbook outputs/excel/Ontario_Alberta_Power_Price_Analyzer.xlsx.
 
 Run:  python scripts/04_build_excel.py   (after scripts 01-03b)
 
@@ -39,7 +39,7 @@ from openpyxl.workbook.defined_name import DefinedName
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
-OUTPUT_PATH = PROJECT_ROOT / "outputs" / "excel" / "Canada_Renewables_Tracker.xlsx"
+OUTPUT_PATH = PROJECT_ROOT / "outputs" / "excel" / "Ontario_Alberta_Power_Price_Analyzer.xlsx"
 
 # ---------------------------------------------------------------------------
 # Styles
@@ -422,7 +422,7 @@ def build_by_technology(wb, lt2: DataSheet, earlier: DataSheet, lt2_df, earlier_
 
 def build_summary(wb, lt2: DataSheet, earlier: DataSheet, monthly: DataSheet, annual_df) -> None:
     ws = wb["Summary"]
-    ws["A1"] = "Canadian Renewables Market Tracker: Summary"
+    ws["A1"] = "Ontario–Alberta Power Price Analyzer: Summary"
     ws["A1"].font = FONT_TITLE
     ws["A2"] = (
         "Built by scripts/04_build_excel.py from data/processed/*.csv. Do not edit by hand: "

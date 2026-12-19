@@ -222,7 +222,7 @@ def build_dim_date(hourly_table: pd.DataFrame, annual: pd.DataFrame) -> pd.DataF
 def write_theme() -> None:
     """Power BI report theme: same colours and text inks as the PNG/HTML charts."""
     theme = {
-        "name": "Canadian Renewables Market Tracker",
+        "name": "Ontario–Alberta Power Price Analyzer",
         "dataColors": [t["colour_hex"] for t in TECHNOLOGIES] + ["#008a17", "#6a4ce2", "#ec4647"],
         "background": "#FFFFFF",
         "foreground": "#191919",
