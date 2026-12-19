@@ -42,9 +42,10 @@ January 2023 to November 2026.
 
 **How to read these numbers:** the Ontario price applies from about May 2030, when IESO expects
 the projects to come into service, so the comparison shows today's signals and is not a forecast.
-Changes between years compare January–November of both years. The battery spread is a ceiling (one cycle a day, perfect foresight, no losses). Midday hours stand
-in for solar output, because this project has no generation data. More in
-[Limitations](#5-limitations).
+The 2023 average of $133.63 covers the full year (January–November 2023: $141.20); the percentage
+changes compare the same months of both years. The battery spread is a ceiling (one cycle a day,
+perfect foresight, no losses). Midday hours stand in for solar output, because this project has no
+generation data. More in [Limitations](#5-limitations).
 
 ### What the contrast means for a developer
 
@@ -173,8 +174,8 @@ Our 2023 and 2024 averages match AESO's published annual averages to the cent.
 
 - In every year, prices peak in the hours starting 17:00–19:00 and are lowest at 03:00.
 - The daily shape has kept its evening peak while the overall level has fallen. In relative
-  terms, the evening hours have become *more* valuable: 2.0 times the average in 2026,
-  against 1.7 times in 2023.
+  terms, the evening hours are worth more: 2.0 times the average in 2026, against 1.7 times in
+  2023. In dollars they are worth less, as the battery section below shows.
 
 ### Why prices fell: not because of demand
 
@@ -198,8 +199,8 @@ Our 2023 and 2024 averages match AESO's published annual averages to the cent.
 | Share of the 4-hour spread earned in the best 10% of days | 26% | 46% | 52% | 57% |
 | Days with a 4-hour spread below $100 per MW | 4% | 17% | 22% | 37% |
 
-- **A higher ratio is not more money.** Evening hours were worth $95/MWh more than the average
-  hour in 2023, and $35/MWh more in 2026.
+- **A higher ratio is not more money.** Evening hours were worth $103/MWh more than the average
+  hour in 2023, and $35/MWh more in 2026 (January–November of both years).
 - **The value sits in fewer days.** A project that relies on it should be tested on a year
   without its best days.
 

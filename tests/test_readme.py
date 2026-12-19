@@ -91,7 +91,6 @@ def finding_numbers() -> dict[str, list[str]]:
     f = json.loads(path.read_text(encoding="utf-8"))["facts"]
     spread = analysis("aeso_battery_spread")
     spread = spread[spread["months"] == "same months"]
-    shape = analysis("aeso_price_shape").query("months == 'all months'")
     midday = analysis("aeso_midday_discount")
     runs = analysis("aeso_zero_price_runs").query("months == 'all months'")
     profile = analysis("ieso_round_profile")
@@ -100,6 +99,7 @@ def finding_numbers() -> dict[str, list[str]]:
     money_2 = [
         *(f[k] for k in ("same_demand_first", "same_demand_last", "lowest_bid_price")),
         f["closest_month_price"],
+        f["avg_price_first_jan_nov"],
         *(f[k] for k in ("lt2e_avg_without_lowest", "lt2e_median_price", "solar_large_price")),
         *(f[k] for k in ("solar_large_without_lowest", "solar_small_price")),
         *(f[k] for k in ("storage_large_price_elt1", "storage_large_price_lt1")),
@@ -109,8 +109,8 @@ def finding_numbers() -> dict[str, list[str]]:
         *spread["avg_spread_4h"],
         *spread["avg_spread_8h"],
         f["lt2c_per_calendar_day_max"],
-        shape["evening_premium"].iloc[0],
-        shape["evening_premium"].iloc[-1],
+        f["evening_premium_first_jan_nov"],
+        f["evening_premium_last_jan_nov"],
     ]
     percent_0 = [
         -f["spread_change"],

@@ -52,8 +52,8 @@ prix horaires de l'AESO de janvier 2023 à novembre 2026.
 
 **Comment lire ces chiffres :** le prix ontarien s'applique à partir de mai 2030 environ, date à
 laquelle la SIERE prévoit la mise en service des projets. La comparaison montre donc les signaux
-d'aujourd'hui et n'est pas une prévision. Les variations entre années comparent les mois de janvier à
-novembre.
+d'aujourd'hui et n'est pas une prévision. La moyenne de 133,63 $ porte sur toute l'année 2023 (janvier à
+novembre 2023 : 141,20 $); les variations en pourcentage comparent les mêmes mois des deux années.
 L'écart exploitable par une batterie est un maximum (un cycle par jour, prix connus d'avance, aucune
 perte). Les heures de la mi-journée remplacent la production solaire, car ce projet n'a pas de
 données de production. Détails dans les [limites](#5-limites).
@@ -195,8 +195,8 @@ par l'AESO.
 - Chaque année, les prix atteignent un sommet pendant les heures commençant entre 17 h et
   19 h, et sont au plus bas à 3 h.
 - Le profil quotidien a gardé sa pointe du soir pendant que le niveau général baissait. En
-  termes relatifs, les heures du soir ont même pris de la valeur : 2,0 fois la moyenne en
-  2026, contre 1,7 fois en 2023.
+  termes relatifs, les heures du soir valent plus : 2,0 fois la moyenne en 2026, contre 1,7 fois
+  en 2023. En dollars, elles valent moins, comme le montre plus bas la section sur les batteries.
 
 ### Pourquoi les prix ont baissé : pas à cause de la demande
 
@@ -221,8 +221,8 @@ par l'AESO.
 | Part de l'écart de 4 heures obtenue les meilleurs 10 % des jours | 26 % | 46 % | 52 % | 57 % |
 | Jours où l'écart de 4 heures est inférieur à 100 $ par MW | 4 % | 17 % | 22 % | 37 % |
 
-- **Un rapport plus élevé ne veut pas dire plus d'argent.** Les heures du soir valaient 95 $/MWh de plus
-  que l'heure moyenne en 2023, et 35 $/MWh de plus en 2026.
+- **Un rapport plus élevé ne veut pas dire plus d'argent.** Les heures du soir valaient 103 $/MWh de plus
+  que l'heure moyenne en 2023, et 35 $/MWh de plus en 2026 (janvier à novembre des deux années).
 - **La valeur se concentre sur moins de jours.** Un projet qui en dépend devrait être testé sur une année
   sans ses meilleurs jours.
 

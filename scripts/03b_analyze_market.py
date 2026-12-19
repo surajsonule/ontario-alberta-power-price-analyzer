@@ -391,9 +391,12 @@ def alberta_facts(tables: dict[str, pd.DataFrame], first: int, last: int) -> dic
     facts = {}
     for name, year in [("first", first), ("last", last)]:
         spread, runs = "aeso_battery_spread", "aeso_zero_price_runs"
+        shape = "aeso_price_shape"
         facts |= {
             f"avg_price_{name}": value("aeso_price_shape", year, "avg_price"),
             f"evening_to_avg_{name}": value("aeso_price_shape", year, "evening_to_avg"),
+            f"avg_price_{name}_jan_nov": value(shape, year, "avg_price", SAME_MONTHS),
+            f"evening_premium_{name}_jan_nov": value(shape, year, "evening_premium", SAME_MONTHS),
             f"top_1pct_share_{name}": value("aeso_price_shape", year, "top_1pct_hours_share"),
             f"top_5pct_share_{name}": value("aeso_price_shape", year, "top_5pct_hours_share"),
             f"spread_{name}": value(spread, year, "avg_spread_4h", SAME_MONTHS),

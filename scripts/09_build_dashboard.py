@@ -304,6 +304,12 @@ def build_text() -> dict:
             f"Data as of {long_date(last['last_hour'])} for Alberta prices and "
             f"{long_date(ieso_latest)} for the latest IESO results."
         ),
+        "fair": (
+            f"{last['year']} data ends in November. The {first['year']} average of "
+            f"${first['avg_price_cad_mwh']:,.2f} covers the full year; for January to November it "
+            f"is ${f['avg_price_first_jan_nov']:,.2f}. The percentage changes in the findings "
+            "compare the same months of both years."
+        ),
         # Script 03b stops if this is no longer true (see its "crossover" claim)
         "answer": (
             f"On price per MWh, Alberta paid more in {first['year']} and Ontario pays more in "
@@ -406,6 +412,7 @@ def build_page() -> str:
     for token, value in {
         "__PLOTLY_JS__": PLOTLY_JS,
         "__AS_OF__": html.escape(text["as_of"]),
+        "__FAIR__": html.escape(text["fair"]),
         "__REPO_URL__": REPO_URL,
         "__FRENCH_URL__": FRENCH_README_URL,
         "__TILES__": "".join(tiles),
