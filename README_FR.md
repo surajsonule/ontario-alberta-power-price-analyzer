@@ -206,9 +206,9 @@ par l'AESO.
   effet, ce graphique compare seulement les heures où la demande est la même : le prix de 2026 est
   inférieur de 83 %, et il est plus bas à chaque niveau de demande.
 - Le résultat est le même avec des tranches de demande de 100 ou de 500 MW.
-- La cause se trouve donc du côté de l'offre : nouvelle capacité, prix du combustible ou façon dont les
-  producteurs offrent leur énergie. Ce projet n'a pas de données sur l'offre et ne peut pas dire
-  laquelle.
+- La cause se trouve donc du côté de l'offre : par exemple la nouvelle capacité, le prix du combustible
+  ou la façon dont les producteurs offrent leur énergie. Ce projet n'a pas de données sur l'offre et ne
+  peut pas préciser la cause.
 
 ### Ce qu'une batterie peut tirer des variations quotidiennes de prix
 

@@ -185,8 +185,8 @@ Our 2023 and 2024 averages match AESO's published annual averages to the cent.
   compares only hours with the same demand: the 2026 price is 83% lower, and lower at every
   demand level.
 - The result is the same with demand steps of 100 or 500 MW.
-- So the cause is on the supply side: new capacity, fuel prices or the way generators offer
-  their power. This project has no supply data and cannot say which.
+- So the cause is on the supply side: for example new capacity, fuel prices or the way
+  generators offer their power. This project has no supply data and cannot say which.
 
 ### What a battery can earn from daily price swings
 
@@ -539,8 +539,8 @@ ORDER BY y.year;
 ## 5. Limitations
 
 - **The two prices apply to different years.** IESO expects the LT2e-1 projects in service from
-  May 2030, on 20-year contracts. Alberta's prices are those of 2023 to 2026. Nobody can read
-  Alberta's 2030 price from this data. Prices are not adjusted for inflation.
+  May 2030, on 20-year contracts. Alberta's prices are those of 2023 to 2026. This data does
+  not show what Alberta's price will be in 2030. Prices are not adjusted for inflation.
 - **No generation data, so no capture price.** The midday price is a stand-in for what solar
   earns. A true solar or wind capture price needs hourly output by fuel type.
 - **The battery spread is a ceiling.** It assumes one cycle a day, perfect knowledge of prices
