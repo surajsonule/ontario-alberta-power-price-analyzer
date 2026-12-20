@@ -1,5 +1,5 @@
 [project]
-name = "canada-renewables-tracker"
+name = "ontario-alberta-power-price-analyzer"
 version = "0.1.0"
 description = "Ontario–Alberta Power Price Analyzer: IESO LT2 procurement results and AESO pool prices"
 requires-python = ">=3.11"

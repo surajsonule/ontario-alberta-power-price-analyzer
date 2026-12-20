@@ -40,9 +40,7 @@ ASSETS_DIR = POWERBI_DIR / "report_assets"
 THEME_PATH = POWERBI_DIR / "theme.json"
 
 PROJECT_NAME = "Ontario_Alberta_Power_Price_Analyzer"
-GITHUB_DATA_URL = (
-    "https://raw.githubusercontent.com/surajsonule/canada-renewables-tracker/main/powerbi/tables/"
-)
+GITHUB_DATA_URL = "https://raw.githubusercontent.com/surajsonule/ontario-alberta-power-price-analyzer/main/powerbi/tables/"
 BASE_THEME = "Fluent2-CY26SU11"  # Power BI Desktop's built-in theme, November 2026
 CUSTOM_THEME_FILE = "OntarioAlbertaPowerPriceTheme.json"
 CULTURE = "en-CA"  # Canadian English: number and date formats, CSV parsing

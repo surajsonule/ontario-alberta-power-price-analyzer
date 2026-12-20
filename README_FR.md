@@ -6,7 +6,7 @@
 Ce projet répond avec des données publiques : quatre approvisionnements de la SIERE (47 projets) et 34 319 prix horaires de l'AESO, transformés par une seule commande en constats vérifiés par des tests.
 Il en résulte un tableau de bord interactif, un classeur Excel, un rapport Power BI et ce document, en français et en anglais.
 
-**[Ouvrir le tableau de bord interactif](https://surajsonule.github.io/canada-renewables-tracker/)** (en anglais, rien à installer) · [Classeur Excel](outputs/excel/Ontario_Alberta_Power_Price_Analyzer.xlsx) · [Rapport Power BI](#rapport-power-bi) · [Exécution](#8-exécution) · *[English version](README.md)*
+**[Ouvrir le tableau de bord interactif](https://surajsonule.github.io/ontario-alberta-power-price-analyzer/)** (en anglais, rien à installer) · [Classeur Excel](outputs/excel/Ontario_Alberta_Power_Price_Analyzer.xlsx) · [Rapport Power BI](#rapport-power-bi) · [Exécution](#8-exécution) · *[English version](README.md)*
 
 Données à jour en décembre 2026 : résultats de la SIERE publiés d'avril à juillet 2026;
 prix horaires de l'AESO de janvier 2023 à novembre 2026.
@@ -642,7 +642,7 @@ lieu de seulement les décrire et élargissent la couverture à d'autres provinc
 | Graphiques | [outputs/charts/png/](outputs/charts/png/) (statiques), [outputs/charts/html/](outputs/charts/html/) (interactifs) | Visionneuse d'images, navigateur |
 | Power BI | [Ontario_Alberta_Power_Price_Analyzer.pbip](powerbi/Ontario_Alberta_Power_Price_Analyzer.pbip) : le rapport de 3 pages; [powerbi/tables/](powerbi/tables/) : tables en schéma en étoile; [POWER_BI_GUIDE.md](powerbi/POWER_BI_GUIDE.md) (mesures DAX); [EXPECTED_VALUES.md](powerbi/EXPECTED_VALUES.md); [captures d'écran](powerbi/screenshots/) | Power BI Desktop |
 | SQL | [sql/](sql/) : 5 requêtes d'analyse; [sql/results/](sql/results/) : leurs résultats; `data/tracker.duckdb` (construite localement) | DuckDB, tout outil SQL |
-| Tableau de bord Web | [docs/index.html](docs/index.html), publié à [l'adresse du tableau de bord](https://surajsonule.github.io/canada-renewables-tracker/) : principaux constats et graphiques filtrables, données intégrées à la page (en anglais) | Tout navigateur |
+| Tableau de bord Web | [docs/index.html](docs/index.html), publié à [l'adresse du tableau de bord](https://surajsonule.github.io/ontario-alberta-power-price-analyzer/) : principaux constats et graphiques filtrables, données intégrées à la page (en anglais) | Tout navigateur |
 
 ---
 
@@ -651,8 +651,8 @@ lieu de seulement les décrire et élargissent la couverture à d'autres provinc
 Prérequis : Python 3.11 ou plus récent, et Git. Les commandes s'appliquent à Windows PowerShell.
 
 ```powershell
-git clone https://github.com/surajsonule/canada-renewables-tracker.git
-cd canada-renewables-tracker
+git clone https://github.com/surajsonule/ontario-alberta-power-price-analyzer.git
+cd ontario-alberta-power-price-analyzer
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt

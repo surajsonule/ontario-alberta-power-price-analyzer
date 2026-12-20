@@ -33,7 +33,7 @@ OUTPUT_PATH = PROJECT_ROOT / "docs" / "index.html"
 # The page layout, styles and JavaScript; the __NAME__ tokens are filled in below
 TEMPLATE_PATH = Path(__file__).resolve().parent / "dashboard_template.html"
 
-REPO_URL = "https://github.com/surajsonule/canada-renewables-tracker"
+REPO_URL = "https://github.com/surajsonule/ontario-alberta-power-price-analyzer"
 FRENCH_README_URL = f"{REPO_URL}/blob/main/README_FR.md"
 # Same plotly.js version as the HTML charts (plotly 7.2.0), pinned with its hash
 PLOTLY_JS = (

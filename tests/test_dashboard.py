@@ -62,7 +62,9 @@ def test_only_outside_resource_is_pinned_plotly(page):
     assert 'integrity="sha256-' in page  # the browser refuses a changed file
     # Links are fine (they leave the page), but only to the repository
     for link in re.findall(r'<a href="([^"]+)"', page):
-        assert link.startswith("https://github.com/surajsonule/canada-renewables-tracker"), link
+        assert link.startswith(
+            "https://github.com/surajsonule/ontario-alberta-power-price-analyzer"
+        ), link
 
 
 def test_page_is_canadian_english(page):

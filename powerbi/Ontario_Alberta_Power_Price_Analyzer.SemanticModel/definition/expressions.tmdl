@@ -1,5 +1,5 @@
 /// Where the CSV files are read from: a web address or a local folder ending with \
-expression DataLocation = "https://raw.githubusercontent.com/surajsonule/canada-renewables-tracker/main/powerbi/tables/" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+expression DataLocation = "https://raw.githubusercontent.com/surajsonule/ontario-alberta-power-price-analyzer/main/powerbi/tables/" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
 	lineageTag: 383e7ece-122a-5c0f-a813-f93988895519
 
 	annotation PBI_ResultType = Text
